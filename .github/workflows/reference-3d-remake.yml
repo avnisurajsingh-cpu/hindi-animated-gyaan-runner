@@ -1,0 +1,66 @@
+name: Reference seaside 3D remake
+on:
+  push:
+    paths:
+      - "scripts/reference_3d_remake.py"
+      - "scripts/package_reference_3d.py"
+      - ".github/workflows/reference-3d-remake.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: reference-seaside-3d-remake
+  cancel-in-progress: false
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install Blender and FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender ffmpeg libegl1 libgl1 libgles2 libglx-mesa0 libgl1-mesa-dri libgbm1
+          sudo ldconfig
+      - name: Render vertical 3D seaside animation
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+          MESA_LOADER_DRIVER_OVERRIDE: llvmpipe
+          EGL_PLATFORM: surfaceless
+        run: |
+          set -euo pipefail
+          blender --background --python scripts/reference_3d_remake.py
+          test -s reference-3d/reference-3d-silent.mp4
+      - name: Add original music and synchronized scene effects
+        run: |
+          python scripts/package_reference_3d.py
+          ffprobe -v error -show_entries stream=codec_name,width,height,avg_frame_rate -of json reference-3d/reference-3d-remake.mp4
+      - name: Upload review video and render evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: seaside-reference-3d-remake
+          path: |
+            reference-3d/reference-3d-remake.mp4
+            reference-3d/reference-3d-silent.mp4
+            reference-3d/original-comedy-bed.wav
+          if-no-files-found: error
+          retention-days: 7
+      - name: Send preview to Telegram for approval
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          set -euo pipefail
+          if [ -n "$TELEGRAM_BOT_TOKEN" ] && [ -n "$TELEGRAM_CHAT_ID" ]; then
+            curl --fail --silent --show-error --retry 2 --retry-delay 3 \
+              -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendVideo" \
+              -F "chat_id=${TELEGRAM_CHAT_ID}" \
+              -F "video=@reference-3d/reference-3d-remake.mp4;type=video/mp4" \
+              -F "supports_streaming=true" \
+              -F "caption=3D seaside reference remake preview. Review required; YouTube public upload is OFF."
+          else
+            echo "Telegram secrets are not configured; downloadable Actions artifact remains available."
+          fi
