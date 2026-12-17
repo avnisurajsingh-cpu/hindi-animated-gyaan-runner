@@ -274,7 +274,7 @@ def _captioned_artwork_frame(enlarged, narration, t, duration, width, height, sc
         active = min(groups - 1, int(progress * groups))
         caption = " ".join(words[active * group_size:(active + 1) * group_size])
         draw = ImageDraw.Draw(frame)
-        font_size = max(32, int(min(width, height) * 0.050))
+        font_size = max(18, int(min(width, height) * 0.050))
         max_text_width = int(width * 0.86)
         stroke = max(1, int(min(width, height) * 0.0015))
         font = _font(font_size, True, caption)
@@ -301,7 +301,7 @@ def _captioned_artwork_frame(enlarged, narration, t, duration, width, height, sc
         gap = max(4, int(font_size * 0.12))
         text_height = sum(line_heights) + gap * max(0, len(lines) - 1)
         pad_x = max(22, int(width * 0.035))
-        pad_y = max(14, int(height * 0.012))
+        pad_y = max(6, int(height * 0.012))
         panel_width = min(width - 2 * pad_x, max(line_widths) + 2 * pad_x)
         panel_height = text_height + 2 * pad_y
         # Reserve the bottom 8.5% as a dedicated subtitle safe area, below the figures.
