@@ -31,7 +31,7 @@ SCENE_EFFECTS = {
     "paper": ("book", "page", "paper", "document", "bill", "किताब", "कागज", "बिल", "दस्तावेज"),
     "steps": ("walk", "walking", "footstep", "run", "चल", "दौड़", "कदम"),
     "success": ("success", "goal", "save", "saving", "growth", "profit", "जीत", "बचत", "सफल", "फायदा"),
-    "warning": ("alert", "warning", "error", "danger", "scam", "risk", "धोखा", "खतरा", "सावधान", "गलती"),
+    "warning": ("alert", "warning", "error", "danger", "scam", "risk", "धोखा", "धोखे", "धोखाधड़ी", "ठगी", "खतरा", "सावधान", "गलती"),
 }
 EFFECT_FILE_HINTS = {
     "phone": ("notification", "phone", "message", "bong", "confirmation", "select", "click"),
