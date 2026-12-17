@@ -5,6 +5,7 @@ finance props, camera movement and timed Hindi word-group captions. No slideshow
 or static-image fallback is used by this renderer.
 """
 import json
+import logging
 import math
 import re
 import subprocess
@@ -14,6 +15,8 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 from moviepy.editor import AudioFileClip, VideoClip, concatenate_videoclips
 from audio_pipeline import (AUDIO_ROOT, MUSIC_ROOT, SFX_ROOT, build_audio_catalog, mix_video_audio, plan_scene_effect, generate_original_music_bed, audio_quality_check)
+
+log = logging.getLogger(__name__)
 
 FPS = 30
 PALETTES = [
