@@ -14,7 +14,7 @@ async def main():
     await edge_tts.Communicate(TEXT,"hi-IN-MadhurNeural",rate="+8%",volume="+0%",pitch="+0Hz").save(str(VOICE))
 asyncio.run(main())
 def probe(path):
-    p=subprocess.run(["ffprobe","-v","error","-show_entries","format=duration:stream=codec_name,width,height,sample_rate,channels","-of","json",str(path)],check=True,capture_output=True,text=True)
+    p=subprocess.run(["ffprobe","-v","error","-show_entries","format=duration:stream=codec_name,width,height,sample_rate,channels,r_frame_rate","-of","json",str(path)],check=True,capture_output=True,text=True)
     return json.loads(p.stdout)
 if not VIDEO.is_file() or VIDEO.stat().st_size<10000:
     raise SystemExit("CozyClay 3D silent MP4 missing or too small")
