@@ -88,6 +88,47 @@ def build_audio_catalog(root: Path = AUDIO_ROOT) -> dict:
     (root / "audio_catalog.json").write_text(json.dumps(catalog, ensure_ascii=False, indent=2), "utf-8")
     return catalog
 
+def scene_effect_categories(scene: dict) -> list[str]:
+    """Return scene-relevant sound categories in stable catalogue order."""
+    text = " ".join(str(scene.get(k, "")) for k in ("narration", "visual_prompt", "badge")).lower()
+    return [name for name, words in SCENE_EFFECTS.items() if any(w in text for w in words)]
+
+
+def generate_original_sfx(category: str, path: Path, sample_rate: int = 24000) -> Path:
+    """Synthesize a short original cue when no verified CC0 effect asset exists."""
+    if category not in SCENE_EFFECTS:
+        raise ValueError(f"Unsupported sound-effect category: {category}")
+    if sample_rate < 8000:
+        raise ValueError("SFX sample rate must be at least 8000 Hz")
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    duration = 0.42 if category in {"phone", "success", "warning"} else 0.32
+    count = int(sample_rate * duration)
+    tones = {
+        "phone": (880.0, 1320.0), "money": (1046.5, 1568.0),
+        "typing": (740.0,), "paper": (520.0, 390.0),
+        "steps": (115.0,), "success": (659.3, 880.0, 1318.5),
+        "warning": (330.0, 247.0),
+    }[category]
+    with wave.open(str(path), "wb") as wav:
+        wav.setnchannels(1)
+        wav.setsampwidth(2)
+        wav.setframerate(sample_rate)
+        frames = bytearray()
+        for n in range(count):
+            t = n / sample_rate
+            progress = n / max(1, count - 1)
+            envelope = min(1.0, progress * 18.0) * max(0.0, (1.0-progress) ** 2.2)
+            if category == "steps":
+                envelope *= max(0.0, math.sin(math.pi * progress * 5.0)) ** 2
+            sample = sum(math.sin(2.0 * math.pi * f * t) for f in tones) / len(tones)
+            if category == "warning":
+                sample *= 0.65 + 0.35 * math.sin(2.0 * math.pi * 7.0 * t)
+            frames.extend(struct.pack("<h", int(max(-1.0, min(1.0, sample * envelope * 0.42)) * 32767)))
+        wav.writeframes(frames)
+    return path
+
+
 def plan_scene_effect(scene: dict, catalog: dict, max_effects: int = 2) -> list[dict]:
     """Suggest up to max_effects CC0/licensed scene cues; stable variety by scene text."""
     if max_effects < 0:
