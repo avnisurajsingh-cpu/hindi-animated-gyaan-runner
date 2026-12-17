@@ -99,7 +99,7 @@ def main():
         for y in [.16,1.84]:
             bpy.ops.mesh.primitive_torus_add(major_radius=.31,minor_radius=.10,major_segments=32,minor_segments=12,location=(x,y,.35),rotation=(math.pi/2,0,0))
             bpy.context.object.data.materials.append(rubber)
-            uv("alloy hub",(x,y-.02,.35),(.16,.05,.16),silver if "silver" in bpy.data.materials else white)
+            uv("alloy hub",(x,y-.02,.35),(.16,.05,.16),white)
     # suited visitor at right, walking in and gesturing
     visitor=person("suited visitor",3.0,-1.0,0,True)
     for idx,obj in enumerate(visitor[2:]):
@@ -118,9 +118,9 @@ def main():
         t=text3d(word,(0,-3.4,3.35),.72,white)
         animate(t,start,loc=(0,-3.4,3.35)); animate(t,end,loc=(0,-3.4,3.35))
         # hide outside its active beat
-        t.hide_render=True; t.keyframe_insert(data_path="hide_render",frame=1)
-        t.hide_render=False; t.keyframe_insert(data_path="hide_render",frame=start)
-        t.hide_render=True; t.keyframe_insert(data_path="hide_render",frame=min(300,end+1))
+        sc.frame_set(1); t.hide_render=(start!=1); t.keyframe_insert(data_path="hide_render",frame=1)
+        sc.frame_set(start); t.hide_render=False; t.keyframe_insert(data_path="hide_render",frame=start)
+        sc.frame_set(min(300,end+1)); t.hide_render=True; t.keyframe_insert(data_path="hide_render",frame=min(300,end+1))
     # Reaction beat: suited visitor throws both hands outward, fisherman turns toward him
     for obj in [visitor[2],visitor[3]]:
         animate(obj,210,rot=(obj.rotation_euler.x,obj.rotation_euler.y,obj.rotation_euler.z))
