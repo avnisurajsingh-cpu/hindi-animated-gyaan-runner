@@ -1,4 +1,5 @@
 """Render a real, deterministic stickman sample for visual QA in CI."""
+import asyncio
 import shutil
 import subprocess
 from pathlib import Path
@@ -28,12 +29,12 @@ SCENES = [
     {"narration": "अगले महीने उसने पूरा बिल समय पर चुका दिया।", "visual_prompt": "paid bill savings", "badge": "SMART MOVE"},
 ]
 
-def main():
+async def main():
     project = {"title": "क्रेडिट कार्ड का जाल और बजट की सीख", "scenes": SCENES}
-    video, sources = __import__("asyncio").run(stickman_engine.render_video(
+    video, sources = await stickman_engine.render_video(
         project, "stickman-visual-qa", "short", bot.generate_voice, WORK, OUT,
         artwork_provider=bot.fetch_scene_artwork, require_ai_artwork=True,
-    ))
+    )
     thumbnail = bot.create_thumbnail(video, project["title"], "short", "visual-qa")
     thumbnail_image = Image.open(thumbnail)
     assert thumbnail_image.size == (1280, 720), thumbnail_image.size
@@ -103,4 +104,4 @@ def main():
     print("VISUAL_QA_WITHIN_SCENE_MOTION=PASS")
 
 if __name__ == "__main__":
-    main()
+    asyncio.run(main())
