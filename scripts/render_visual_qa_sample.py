@@ -21,12 +21,12 @@ OUT.mkdir(exist_ok=True)
 WORK.mkdir(exist_ok=True)
 
 SCENES = [
-    {"narration": "राहुल की तनख्वाह आते ही आधी रकम खर्च हो जाती थी।", "visual_prompt": "salary wallet spending", "badge": "SALARY DAY"},
-    {"narration": "एक दिन मोबाइल पर बड़ा कैशबैक ऑफर चमका।", "visual_prompt": "phone cashback offer", "badge": "TEMPTATION"},
-    {"narration": "उसने बिना सोचे क्रेडिट कार्ड से खरीदारी कर ली।", "visual_prompt": "credit card shopping", "badge": "CARD TRAP"},
-    {"narration": "बिल आया तो ब्याज और फीस ने बजट बिगाड़ दिया।", "visual_prompt": "credit card bill bank", "badge": "THE BILL"},
-    {"narration": "राहुल ने खर्च लिखे और जरूरी चीजें अलग कीं।", "visual_prompt": "budget notebook coins", "badge": "THE PLAN"},
-    {"narration": "अगले महीने उसने पूरा बिल समय पर चुका दिया।", "visual_prompt": "paid bill savings", "badge": "SMART MOVE"},
+    {"narration": "राहुल की तनख्वाह आते ही आधी रकम खर्च हो जाती थी। किराया, राशन और छोटे-छोटे ऑनलाइन भुगतान मिलकर उसकी बचत खत्म कर देते थे। महीने के आखिरी दिनों में उसे अक्सर उधार लेना पड़ता था।", "visual_prompt": "salary wallet spending", "badge": "SALARY DAY"},
+    {"narration": "एक दिन मोबाइल पर बड़ा कैशबैक ऑफर चमका। विज्ञापन में तुरंत खरीदने का दबाव था और राहुल ने सोचा कि अभी खरीदने से पैसे बचेंगे। उसने ऑफर की शर्तें और असली कीमत जाँची ही नहीं।", "visual_prompt": "phone cashback offer", "badge": "TEMPTATION"},
+    {"narration": "उसने बिना सोचे क्रेडिट कार्ड से खरीदारी कर ली। उसे लगा कि बिल बाद में देख लेगा, लेकिन कई छोटी खरीदारी जुड़कर बड़ी रकम बन गई। कार्ड की लिमिट उपलब्ध होना, अतिरिक्त आमदनी होने जैसा बिल्कुल नहीं है।", "visual_prompt": "credit card shopping", "badge": "CARD TRAP"},
+    {"narration": "बिल आया तो ब्याज और फीस ने बजट बिगाड़ दिया। न्यूनतम भुगतान करने से बाकी रकम पर ब्याज लगता रहा और देर से भुगतान की फीस भी जुड़ गई। अब उसे समझ आया कि कार्ड का इस्तेमाल सोच-समझकर करना जरूरी है।", "visual_prompt": "credit card bill bank", "badge": "THE BILL"},
+    {"narration": "राहुल ने खर्च लिखे और जरूरी चीजें अलग कीं। उसने किराया, राशन और बिल पहले तय किए, गैरजरूरी खरीदारी रोक दी और हर हफ्ते खर्च की समीक्षा शुरू की। साथ ही उसने भुगतान की तारीख कैलेंडर में दर्ज कर ली।", "visual_prompt": "budget notebook coins", "badge": "THE PLAN"},
+    {"narration": "अगले महीने उसने पूरा बिल समय पर चुका दिया। उसने हर खरीदारी से पहले बजट देखा और कैशबैक के लालच में खर्च नहीं किया। सीख साफ थी: क्रेडिट कार्ड सुविधा है, मुफ्त पैसा नहीं; पूरी रकम समय पर चुकाना सबसे बेहतर आदत है।", "visual_prompt": "paid bill savings", "badge": "SMART MOVE"},
 ]
 
 async def main():
