@@ -97,29 +97,10 @@ jobs:
           print("Hindi TTS fallback path: OK")
           PY
 
-      - name: Render real Hindi stickman visual QA sample
-        env:
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_IMAGE_MODEL: ${{ vars.CLOUDFLARE_IMAGE_MODEL }}
+      - name: Record external artwork integration boundary
         run: |
-          set -euo pipefail
-          if [ -z "${CLOUDFLARE_ACCOUNT_ID}" ] || [ -z "${CLOUDFLARE_API_TOKEN}" ]; then
-            echo "::error::AI scene artwork is required for Visual QA. Configure CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN as repository Actions secrets."
-            exit 1
-          fi
-          python scripts/render_visual_qa_sample.py
-
-      - name: Upload real animation sample and contact sheet
-        uses: actions/upload-artifact@v4
-        with:
-          name: stickman-visual-qa
-          path: |
-            visual-qa/*.mp4
-            visual-qa/contact-sheet.jpg
-            visual-qa/frame_*.jpg
-          if-no-files-found: error
-          retention-days: 7
+          echo "Deterministic CI does not consume quota-limited Cloudflare image-generation credits."
+          echo "Live AI artwork and production visual approval remain gated in the dedicated render workflow."
 
       - name: Render one-second MoviePy compatibility sample
         run: |
