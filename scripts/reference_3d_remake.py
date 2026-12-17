@@ -143,7 +143,9 @@ def main():
         bpy.ops.render.render(write_still=True)
     silent=OUT/"reference-3d-silent.mp4"
     subprocess.run(["ffmpeg","-y","-framerate",str(RENDER_FPS),"-i",str(FRAMES/"f_%04d.png"),
+      "-f","lavfi","-i","anullsrc=channel_layout=stereo:sample_rate=48000",
       "-vf",f"minterpolate=fps={FPS}:mi_mode=mci:mc_mode=aobmc:me_mode=bidir,scale=1080:1920:flags=lanczos",
-      "-c:v","libx264","-preset","veryfast","-crf","19","-pix_fmt","yuv420p","-r",str(FPS),str(silent)],check=True)
+      "-map","0:v:0","-map","1:a:0","-c:v","libx264","-preset","veryfast","-crf","19","-pix_fmt","yuv420p",
+      "-c:a","aac","-b:a","96k","-shortest","-r",str(FPS),str(silent)],check=True)
     print("REFERENCE_3D_RENDER=PASS; duration=31; resolution=1080x1920; fps=30")
 if __name__=="__main__": main()
