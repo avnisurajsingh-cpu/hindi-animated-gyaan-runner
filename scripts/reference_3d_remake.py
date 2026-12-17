@@ -1,0 +1,137 @@
+"""Vertical 3D toy-animation recreation of the supplied seaside comedy reference."""
+import math, os, subprocess
+from pathlib import Path
+import bpy
+from mathutils import Vector
+
+ROOT=Path(os.environ.get("GITHUB_WORKSPACE", Path(__file__).resolve().parents[1]))
+OUT=ROOT/"reference-3d"
+FRAMES=OUT/"frames"
+OUT.mkdir(parents=True,exist_ok=True)
+if FRAMES.exists():
+    import shutil; shutil.rmtree(FRAMES)
+FRAMES.mkdir(parents=True)
+W,H,FPS,RENDER_FPS=720,1280,30,15
+DURATION=20
+def mat(n,c,metal=0,rough=.55):
+    m=bpy.data.materials.new(n); m.diffuse_color=(*c,1); m.use_nodes=True
+    p=m.node_tree.nodes.get("Principled BSDF"); p.inputs["Base Color"].default_value=(*c,1)
+    p.inputs["Metallic"].default_value=metal; p.inputs["Roughness"].default_value=rough
+    return m
+sand=mat("warm beach sand",(0.78,.61,.36)); sea=mat("turquoise ocean",(.015,.29,.42),.12,.24)
+sky=mat("soft blue sky",(.22,.57,.78)); black=mat("glossy black car",(.012,.018,.026),.72,.2)
+rubber=mat("rubber",(.018,.02,.025)); skin=mat("warm skin",(.78,.48,.30)); shirt=mat("teal shirt",(.03,.42,.43))
+pants=mat("ochre trousers",(.65,.39,.12)); suit=mat("charcoal suit",(.055,.075,.11)); white=mat("shirt white",(.88,.88,.82))
+hair=mat("dark hair",(.035,.025,.02)); rodmat=mat("fishing rod",(.12,.07,.035)); red=mat("red accent",(.85,.12,.055))
+def cube(n,loc,scale,m,bev=.08):
+    bpy.ops.mesh.primitive_cube_add(size=1,location=loc); o=bpy.context.object; o.name=n
+    o.dimensions=scale; bpy.ops.object.transform_apply(location=False,rotation=False,scale=True); o.data.materials.append(m)
+    if bev:
+        b=o.modifiers.new("rounded edges","BEVEL"); b.width=bev; b.segments=3
+        o.modifiers.new("weighted normals","WEIGHTED_NORMAL")
+    return o
+def uv(n,loc,scale,m):
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=24,ring_count=16,location=loc); o=bpy.context.object; o.name=n
+    o.scale=scale; o.data.materials.append(m); bpy.ops.object.shade_smooth(); return o
+def cyl(n,a,b,r,m,verts=16):
+    d=Vector(b)-Vector(a); mid=(Vector(a)+Vector(b))/2
+    bpy.ops.mesh.primitive_cylinder_add(vertices=verts,radius=r,depth=d.length,location=mid)
+    o=bpy.context.object; o.name=n; o.rotation_euler=d.to_track_quat("Z","Y").to_euler(); o.data.materials.append(m)
+    bevel=o.modifiers.new("soft edges","BEVEL"); bevel.width=min(r*.35,.035); bevel.segments=2
+    o.modifiers.new("normals","WEIGHTED_NORMAL"); return o
+def limb(n,a,b,r,m):
+    return cyl(n,a,b,r,m)
+def animate(o, f, loc=None, rot=None):
+    bpy.context.scene.frame_set(f)
+    if loc is not None: o.location=loc; o.keyframe_insert(data_path="location",frame=f)
+    if rot is not None: o.rotation_euler=rot; o.keyframe_insert(data_path="rotation_euler",frame=f)
+def person(prefix,x,y,z,formal=False):
+    top=suit if formal else shirt; bottom=suit if formal else pants
+    # friendly stylised 3D human, separate mesh pieces (no rigs/puppets)
+    torso=uv(prefix+" torso",(x,y,z+1.02),(.34,.22,.48),top)
+    head=uv(prefix+" head",(x,y,z+1.72),(.27,.25,.30),skin)
+    uv(prefix+" hair",(x,y-.01,z+1.91),(.28,.25,.14),hair)
+    for dx in [-.095,.095]:
+        uv(prefix+" eye",(x+dx,y-.235,z+1.76),(.035,.025,.045),white)
+        uv(prefix+" pupil",(x+dx,y-.26,z+1.76),(.016,.012,.025),rubber)
+    limb(prefix+" left leg",(x-.14,y,z+.7),(x-.18,y,z+.12),.095,bottom)
+    limb(prefix+" right leg",(x+.14,y,z+.7),(x+.19,y,z+.12),.095,bottom)
+    uv(prefix+" left shoe",(x-.18,y-.07,z+.09),(.16,.23,.08),rubber)
+    uv(prefix+" right shoe",(x+.19,y-.07,z+.09),(.16,.23,.08),rubber)
+    arm1=limb(prefix+" left arm",(x-.29,y,z+1.28),(x-.48,y-.02,z+.92),.075,top)
+    arm2=limb(prefix+" right arm",(x+.29,y,z+1.28),(x+.49,y-.02,z+.98),.075,top)
+    uv(prefix+" left hand",(x-.48,y-.02,z+.91),(.09,.09,.09),skin)
+    uv(prefix+" right hand",(x+.49,y-.02,z+.98),(.09,.09,.09),skin)
+    if formal:
+        cube(prefix+" tie",(x,y-.226,z+1.16),(.09,.025,.35),red,.02)
+    return torso,head,arm1,arm2
+def text3d(body,loc,size,material):
+    bpy.ops.object.text_add(location=loc,rotation=(math.radians(90),0,0))
+    o=bpy.context.object; o.data.body=body; o.data.size=size; o.data.extrude=.008
+    o.data.align_x="CENTER"; o.data.materials.append(material); return o
+def main():
+    bpy.ops.object.select_all(action="SELECT"); bpy.ops.object.delete(use_global=False)
+    sc=bpy.context.scene; sc.render.engine="BLENDER_EEVEE"
+    sc.eevee.taa_render_samples=8
+    sc.render.resolution_x=W; sc.render.resolution_y=H; sc.render.resolution_percentage=100
+    sc.render.fps=FPS; sc.render.image_settings.file_format="PNG"; sc.render.image_settings.color_mode="RGB"
+    sc.view_settings.view_transform="AgX"
+    sc.frame_start=1; sc.frame_end=DURATION*RENDER_FPS
+    sc.world.color=(.22,.22,.22)
+    # Beach, ocean, horizon and bright clear sky
+    cube("sand beach",(0,0,-.35),(24,20,.7),sand,.1)
+    cube("ocean",(0,7,-.24),(24,12,.35),sea,.02)
+    cube("sky backdrop",(0,11,8),(30,.3,18),sky,.02)
+    for i in range(9):
+        wave=cube("white sea foam",( -10+i*2.5,1.0+math.sin(i)*.5,-.04),(1.3,.11,.035),white,.04)
+        animate(wave,1,loc=wave.location.copy()); animate(wave,300,loc=(wave.location.x+.9,wave.location.y,-.04))
+    # fishing man seated on a low beach stool, foreground left
+    torso,head,arm1,arm2=person("fisherman",-2.0,-1.5,0,False)
+    cube("small beach stool",(-2,-1.5,.42),(.72,.62,.18),rubber,.08)
+    rod=cyl("fishing rod",(-1.55,-1.55,1.22),(1.1,-1.3,3.15),.035,rodmat)
+    line=cyl("fishing line",(1.1,-1.3,3.15),(1.25,-1.2,.15),.008,white)
+    bob=uv("red fishing bobber",(1.25,-1.2,.1),(.10,.10,.16),red)
+    animate(bob,1,loc=(1.25,-1.2,.12)); animate(bob,300,loc=(1.25,-1.2,.35))
+    # Black luxury car in middle distance, three-quarter view
+    cube("car lower body",(1.3,1.0,.62),(3.6,1.55,.72),black,.22)
+    cube("car cabin",(1.35,1.03,1.18),(1.95,1.35,.78),black,.24)
+    for x in [.05,2.55]:
+        for y in [.16,1.84]:
+            bpy.ops.mesh.primitive_torus_add(major_radius=.31,minor_radius=.10,major_segments=32,minor_segments=12,location=(x,y,.35),rotation=(math.pi/2,0,0))
+            bpy.context.object.data.materials.append(rubber)
+            uv("alloy hub",(x,y-.02,.35),(.16,.05,.16),silver if "silver" in bpy.data.materials else white)
+    # suited visitor at right, walking in and gesturing
+    visitor=person("suited visitor",3.0,-1.0,0,True)
+    for idx,obj in enumerate(visitor[2:]):
+        animate(obj,1,rot=obj.rotation_euler.copy())
+        animate(obj,150,rot=(obj.rotation_euler.x,obj.rotation_euler.y, obj.rotation_euler.z+(.42 if idx==0 else -.42)))
+        animate(obj,300,rot=obj.rotation_euler.copy())
+    # Camera: vertical social-video composition, full cast and car
+    bpy.ops.object.camera_add(location=(0,-13,6.2)); cam=bpy.context.object
+    cam.rotation_euler=(Vector((0,0,1.35))-cam.location).to_track_quat("-Z","Y").to_euler()
+    cam.data.type="ORTHO"; cam.data.ortho_scale=11.8; sc.camera=cam
+    bpy.ops.object.light_add(type="AREA",location=(-4,-6,9)); key=bpy.context.object; key.data.energy=1700; key.data.shape="DISK"; key.data.size=7
+    bpy.ops.object.light_add(type="AREA",location=(5,2,6)); fill=bpy.context.object; fill.data.energy=900; fill.data.size=6
+    # Timed bold keyword cards, with no generated gibberish
+    labels=[("WAIT...",1,74),("WHAT?!",75,150),("BRO!",151,225),("NO WAY!",226,300)]
+    for word,start,end in labels:
+        t=text3d(word,(0,-3.4,3.35),.72,white)
+        animate(t,start,loc=(0,-3.4,3.35)); animate(t,end,loc=(0,-3.4,3.35))
+        # hide outside its active beat
+        t.hide_render=True; t.keyframe_insert(data_path="hide_render",frame=1)
+        t.hide_render=False; t.keyframe_insert(data_path="hide_render",frame=start)
+        t.hide_render=True; t.keyframe_insert(data_path="hide_render",frame=min(300,end+1))
+    # Reaction beat: suited visitor throws both hands outward, fisherman turns toward him
+    for obj in [visitor[2],visitor[3]]:
+        animate(obj,210,rot=(obj.rotation_euler.x,obj.rotation_euler.y,obj.rotation_euler.z))
+        animate(obj,300,rot=(obj.rotation_euler.x,obj.rotation_euler.y,obj.rotation_euler.z+1.05))
+    sc.render.filepath=str(FRAMES/"f_%04d.png")
+    for f in range(1,DURATION*RENDER_FPS+1):
+        sc.frame_set(1+(f-1)*2); sc.render.filepath=str(FRAMES/f"f_{f:04d}.png")
+        bpy.ops.render.render(write_still=True)
+    silent=OUT/"reference-3d-silent.mp4"
+    subprocess.run(["ffmpeg","-y","-framerate",str(RENDER_FPS),"-i",str(FRAMES/"f_%04d.png"),
+      "-vf",f"minterpolate=fps={FPS}:mi_mode=mci:mc_mode=aobmc:me_mode=bidir,scale=1080:1920:flags=lanczos",
+      "-c:v","libx264","-preset","veryfast","-crf","19","-pix_fmt","yuv420p","-r",str(FPS),str(silent)],check=True)
+    print("REFERENCE_3D_RENDER=PASS; duration=20; resolution=1080x1920; fps=30")
+if __name__=="__main__": main()
