@@ -247,7 +247,7 @@ def _prop(d, kind, x, y, s):
             d.ellipse((x+s*.39,yy-s*.035,x+s*.58,yy+s*.035),fill=(225,177,65),outline=(133,99,43),width=2)
 
 
-def render_illustrated_scene(scene, index, t, duration, width, height, font_fn):
+def render_illustrated_scene(scene, index, t, duration, width, height, font_fn, include_characters=True):
     kind=_scene_kind(scene)
     im=Image.new("RGB",(width,height),(220,230,220))
     d=ImageDraw.Draw(im)
@@ -264,8 +264,12 @@ def render_illustrated_scene(scene, index, t, duration, width, height, font_fn):
     elif any(w in narration for w in ("चल","रास्ता","आगे","बढ़")): pose="walk"
     elif any(w in narration for w in ("सफल","बचत","फायदा","जीत","हल")): pose="celebrate"
     else: pose="talk"
-    lead_head = _cartoon_person(d,lead_x,base,scale,t,pose,((65,104,133),(49,62,72),(45,43,40)))
-    _cartoon_person(d,companion_x,base,scale*.84,t+.6,"talk",((130,143,91),(86,80,65),(45,43,40)),-1)
+    if include_characters:
+        lead_head = _cartoon_person(d,lead_x,base,scale,t,pose,((65,104,133),(49,62,72),(45,43,40)))
+        _cartoon_person(d,companion_x,base,scale*.84,t+.6,"talk",((130,143,91),(86,80,65),(45,43,40)),-1)
+    else:
+        # Character animation is composited as a transparent layer per frame.
+        lead_head = (lead_x, base - scale * 1.62)
     # Place props on the counter/desk or directly in the lead character's hand.
     if kind == "phone":
         px=int(lead_x + scale*.25); py=int(lead_head[1] + scale*.22)
