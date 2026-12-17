@@ -345,6 +345,8 @@ def render_character_overlay(scene, index, t, duration, width, height):
     # Fixed wardrobe, proportions and screen placement maintain character identity.
     scale = min(width, height) * 0.245
     ground = int(height * 0.875)
+    lead_x = int(width * (0.35 if index % 2 == 0 else 0.39))
+    companion_x = int(width * (0.76 if index % 2 == 0 else 0.72))
     # Walk cycles translate the whole character slightly; other actions use a
     # restrained breathing/bounce so the cast never reads as a static sticker.
     stride = math.sin(t * 5.8 + index * 0.7)
