@@ -81,12 +81,27 @@ async def main():
         assert motion_delta > 0.35, f"Insufficient within-scene animation: {motion_delta:.3f}"
         print(f"VISUAL_QA_WITHIN_SCENE_MOTION_DELTA={motion_delta:.3f}")
         for i in range(6):
-            t = min(clip.duration - 0.05, 0.5 + i * 2.8)
+            # Sample one point from each sixth of the complete timeline; the previous
+            # fixed 2.8s spacing inspected only the opening two shots.
+            t = min(clip.duration - 0.05, (i + 0.5) * clip.duration / 6.0)
             frame_path = OUT / f"frame_{i+1}.jpg"
             clip.save_frame(str(frame_path), t=t)
+            full_frame = np.asarray(Image.open(frame_path).convert("RGB"))
+            subtitle_band = full_frame[int(full_frame.shape[0] * 0.91):int(full_frame.shape[0] * 0.99)]
+            panel_pixels = np.all(
+                np.abs(subtitle_band.astype(np.int16) - np.array((13, 21, 34))) < 35,
+                axis=2,
+            )
+            panel_pixel_count = int(panel_pixels.sum())
+            assert panel_pixel_count > 1000, (
+                f"Hindi subtitle safe-area panel missing in sampled scene {i+1}: "
+                f"only {panel_pixel_count} dark panel pixels"
+            )
             im = Image.open(frame_path).convert("RGB")
             im.thumbnail((270, 480))
             frames.append(im.copy())
+    print("VISUAL_QA_HINDI_CAPTION_SAFE_AREA=PASS")
+    print("VISUAL_QA_SCENE_COVERAGE=6_OF_6_SHOTS")
     sheet = Image.new("RGB", (270 * 3, 480 * 2), (12, 18, 28))
     draw = ImageDraw.Draw(sheet)
     for i, im in enumerate(frames):
