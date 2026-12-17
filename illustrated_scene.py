@@ -121,129 +121,104 @@ def _environment(d, kind, horizon, w, h, accent):
 
 
 def _cartoon_person(d, x, ground, scale, t, pose, palette, facing=1):
-    """Draw a continuously animated, articulated story character.
+    """Draw a clean, line-based stick figure with smooth, readable action cycles.
 
-    Every pose has a distinct motion cycle: alternating footfalls for walking,
-    conversational arm gestures, a small phone interaction, a thinking gesture,
-    or a two-arm celebration. All joints are recalculated from clip time so the
-    animation remains smooth at any frame rate.
+    The character silhouette deliberately avoids filled torsos, oversized joint
+    circles and puppet-like segmented clothing. Identity comes from head shape,
+    stroke colour and stable proportions; motion comes from continuous joint paths.
     """
-    ink = (57, 54, 52)
-    skin = (246, 205, 165)
+    ink = (35, 42, 50)
+    skin = (255, 224, 190)
     shirt, trousers, shoe = palette
     s = float(scale)
-    phase = 2.0 * math.pi * 1.55 * float(t)
+    phase = 2.0 * math.pi * 1.35 * float(t)
     wave = math.sin(phase)
-    bob = 0.0
-    lean = 0.0
-
-    if pose == "walk":
-        bob = abs(math.sin(phase)) * s * 0.045
-        lean = math.sin(phase) * s * 0.035
-    elif pose == "celebrate":
-        bob = abs(math.sin(phase * 0.5)) * s * 0.025
-    else:
-        bob = math.sin(phase * 0.5) * s * 0.012
-
+    stride = math.sin(phase)
+    bob = abs(math.sin(phase)) * s * 0.035 if pose == "walk" else math.sin(phase * .5) * s * .009
+    lean = math.sin(phase) * s * .025 if pose == "walk" else 0.0
     cx = x + lean
     head_y = ground - s * 1.62 + bob
-    hr = s * 0.28
-    line_w = max(3, int(s * 0.075))
-    joint_r = max(3, int(s * 0.065))
+    hr = s * .245
+    line_w = max(3, int(s * .052))
+    joint_r = max(2, int(s * .025))
 
-    # Contact shadow expands slightly as the character rises.
-    shadow_w = s * (0.40 - (0.035 if pose == "walk" else 0.0) * abs(wave))
-    d.ellipse((cx-shadow_w, ground-s*.035, cx+shadow_w, ground+s*.025),
-              fill=(145, 129, 105))
-
-    # Head, hair and expressive face.
+    # Grounding shadow and a simple, consistent round head.
+    shadow_w = s * (.34 - (.025 * abs(wave) if pose == "walk" else 0))
+    d.ellipse((cx-shadow_w, ground-s*.025, cx+shadow_w, ground+s*.018),
+              fill=(151, 135, 111))
     d.ellipse((cx-hr, head_y-hr, cx+hr, head_y+hr),
-              fill=skin, outline=ink, width=max(2, int(s*.025)))
-    d.pieslice((cx-hr*1.04, head_y-hr*1.08, cx+hr*1.04, head_y+hr*.42),
-               180, 355, fill=(78, 61, 49), outline=ink,
-               width=max(1, int(s*.012)))
-    eye_y = head_y - s*.015
-    for ex in (cx-s*.085, cx+s*.075):
-        d.ellipse((ex-s*.025, eye_y-s*.012, ex+s*.015, eye_y+s*.035), fill=ink)
+              fill=skin, outline=ink, width=max(2, int(s*.018)))
+    # Hair cap, expressive eyes and mouth remain restrained at video scale.
+    d.arc((cx-hr*.98, head_y-hr*1.02, cx+hr*.98, head_y+hr*.65),
+          185, 350, fill=ink, width=max(2, int(s*.025)))
+    eye_y = head_y - s*.012
+    eye_r = max(2, int(s*.014))
+    for ex in (cx-s*.075, cx+s*.075):
+        d.ellipse((ex-eye_r, eye_y-eye_r, ex+eye_r, eye_y+eye_r), fill=ink)
     if pose == "celebrate":
-        d.arc((cx-s*.10, head_y+s*.015, cx+s*.11, head_y+s*.17),
-              5, 175, fill=ink, width=max(2, int(s*.02)))
+        d.arc((cx-s*.09, head_y+s*.025, cx+s*.09, head_y+s*.16), 5, 175,
+              fill=ink, width=max(2, int(s*.018)))
     elif pose == "think":
-        d.arc((cx-s*.08, head_y+s*.055, cx+s*.09, head_y+s*.13),
-              190, 345, fill=ink, width=max(2, int(s*.018)))
+        d.arc((cx-s*.08, head_y+s*.045, cx+s*.08, head_y+s*.14), 190, 345,
+              fill=ink, width=max(2, int(s*.018)))
     else:
-        d.arc((cx-s*.09, head_y+s*.035, cx+s*.10, head_y+s*.16),
-              5, 170, fill=ink, width=max(2, int(s*.018)))
+        d.arc((cx-s*.075, head_y+s*.035, cx+s*.075, head_y+s*.13), 5, 175,
+              fill=ink, width=max(2, int(s*.016)))
 
-    neck_y = ground-s*1.28+bob
-    d.rectangle((cx-s*.075, neck_y-s*.02, cx+s*.075, neck_y+s*.13),
-                fill=skin, outline=ink, width=max(1, int(s*.012)))
-    shoulder_y = ground-s*1.18+bob
-    waist_y = ground-s*.66+bob
-    d.polygon(((cx-s*.22, shoulder_y), (cx+s*.22, shoulder_y),
-               (cx+s*.18, waist_y), (cx-s*.18, waist_y)),
-              fill=shirt, outline=ink)
-    d.line((cx, shoulder_y+s*.05, cx, waist_y-s*.02),
-           fill=_mix(shirt, (40, 40, 40), .25), width=max(2, int(s*.012)))
+    neck = (cx, ground-s*1.30+bob)
+    shoulder_y = ground-s*1.22+bob
+    shoulder_l = (cx-s*.17, shoulder_y)
+    shoulder_r = (cx+s*.17, shoulder_y)
+    hip = (cx, ground-s*.67+bob)
+    # A single uninterrupted torso stroke: no filled shirt/puppet body.
+    d.line((cx, neck[1], hip[0], hip[1]), fill=shirt, width=line_w)
 
-    # Alternating leg swing with knee flexion and a visible foot lift.
-    hip_y = ground-s*.68+bob
-    for side in (-1, 1):
-        leg_phase = phase + (0 if side < 0 else math.pi)
-        swing = math.sin(leg_phase)
-        lift = max(0.0, math.cos(leg_phase)) * s*.13 if pose == "walk" else 0.0
-        stride = swing*s*(.17 if pose == "walk" else .025)
-        hip_x = cx + side*s*.095
-        knee_x = hip_x + stride*.48
-        knee_y = ground-s*.34+bob-lift*.35
-        ankle_x = hip_x + stride
-        ankle_y = ground-s*.075+bob-lift
-        d.line((hip_x, hip_y, knee_x, knee_y, ankle_x, ankle_y),
-               fill=trousers, width=line_w, joint="curve")
-        d.ellipse((knee_x-joint_r, knee_y-joint_r,
-                   knee_x+joint_r, knee_y+joint_r),
-                  fill=trousers, outline=ink, width=max(1, int(s*.012)))
-        foot_dir = facing
-        shoe_a = ankle_x + foot_dir*s*.015
-        shoe_b = ankle_x + foot_dir*s*.22
-        shoe_box = (min(shoe_a, shoe_b), ankle_y-s*.045,
-                    max(shoe_a, shoe_b), ankle_y+s*.045)
-        d.ellipse(shoe_box, fill=shoe, outline=ink, width=max(2, int(s*.014)))
-
-    # Shoulder/elbow/wrist positions. These cycles are deliberately different
-    # so speech does not look like a walk loop and each action reads clearly.
     arms = []
     for side in (-1, 1):
-        shoulder = (cx+side*s*.17, shoulder_y+s*.06)
+        shoulder = shoulder_l if side < 0 else shoulder_r
         if pose == "walk":
-            arm_swing = math.sin(phase + (math.pi if side < 0 else 0))
-            elbow = (cx+side*s*.31, shoulder_y+s*(.24+arm_swing*.08))
-            hand = (cx+side*s*(.40+arm_swing*.12),
-                    shoulder_y+s*(.43-arm_swing*.10))
-        elif pose == "phone" and side == 1:
-            tap = (math.sin(phase*1.5)+1)*.5
-            elbow = (cx+facing*s*.30, head_y+s*.30)
-            hand = (cx+facing*s*(.18+.045*tap), head_y+s*(.20+.035*tap))
-        elif pose == "think" and side == 1:
-            hand = (cx+facing*s*.16, head_y+s*.12+math.sin(phase)*s*.012)
-            elbow = (cx+facing*s*.34, shoulder_y+s*.35)
+            swing = math.sin(phase + (math.pi if side < 0 else 0))
+            elbow = (cx+side*s*(.27+swing*.035), shoulder_y+s*(.25+swing*.045))
+            hand = (cx+side*s*(.39+swing*.09), shoulder_y+s*(.48-swing*.07))
+        elif pose == "phone" and side == facing:
+            tap = (math.sin(phase*2)+1)*.5
+            elbow = (cx+facing*s*.29, head_y+s*.31)
+            hand = (cx+facing*s*(.16+.035*tap), head_y+s*(.19+.025*tap))
+        elif pose == "think" and side == facing:
+            elbow = (cx+facing*s*.30, shoulder_y+s*.30)
+            hand = (cx+facing*s*.13, head_y+s*.10+math.sin(phase)*s*.012)
         elif pose == "celebrate":
-            pulse = math.sin(phase*.5)*s*.035
-            elbow = (cx+side*s*.34, shoulder_y-s*.18+pulse)
-            hand = (cx+side*s*.48, shoulder_y-s*.48+pulse)
+            pulse = math.sin(phase*.5)*s*.025
+            elbow = (cx+side*s*.30, shoulder_y-s*.20+pulse)
+            hand = (cx+side*s*.43, shoulder_y-s*.48+pulse)
         else:
             gesture = math.sin(phase + (0 if side < 0 else math.pi))
-            elbow = (cx+side*s*.31, shoulder_y+s*(.27+gesture*.035))
-            hand = (cx+side*s*(.40+.10*max(0, gesture)),
-                    shoulder_y+s*(.40-.10*max(0, gesture)))
+            elbow = (cx+side*s*(.28+.025*gesture), shoulder_y+s*(.29+.025*gesture))
+            hand = (cx+side*s*(.42+.07*max(0, gesture)), shoulder_y+s*(.46-.07*max(0, gesture)))
         arms.append((shoulder, elbow, hand))
-
     for shoulder, elbow, hand in arms:
         d.line((shoulder, elbow, hand), fill=shirt, width=line_w, joint="curve")
-        for px, py in (elbow, hand):
-            d.ellipse((px-joint_r, py-joint_r, px+joint_r, py+joint_r),
-                      fill=skin if (px, py) == hand else shirt,
-                      outline=ink, width=max(1, int(s*.012)))
+        d.ellipse((elbow[0]-joint_r, elbow[1]-joint_r, elbow[0]+joint_r, elbow[1]+joint_r),
+                  fill=shirt, outline=ink, width=max(1, int(s*.009)))
+        d.ellipse((hand[0]-joint_r*.8, hand[1]-joint_r*.8,
+                   hand[0]+joint_r*.8, hand[1]+joint_r*.8),
+                  fill=skin, outline=ink, width=max(1, int(s*.009)))
+
+    # Thin articulated legs with alternating stride and planted-foot contact.
+    for side in (-1, 1):
+        swing = math.sin(phase + (math.pi if side < 0 else 0))
+        lift = max(0.0, math.cos(phase + (math.pi if side < 0 else 0))) * s*.105 if pose == "walk" else 0
+        step = swing*s*(.16 if pose == "walk" else .018)
+        hip_x = cx + side*s*.075
+        knee = (hip_x + step*.48, ground-s*.34+bob-lift*.35)
+        ankle = (hip_x + step, ground-s*.065+bob-lift)
+        d.line((hip_x, hip[1], knee[0], knee[1], ankle[0], ankle[1]),
+               fill=trousers, width=line_w, joint="curve")
+        d.ellipse((knee[0]-joint_r*.7, knee[1]-joint_r*.7,
+                   knee[0]+joint_r*.7, knee[1]+joint_r*.7), fill=trousers)
+        foot_end = ankle[0] + facing*s*.18
+        d.line((ankle[0], ankle[1], foot_end, ankle[1]), fill=shoe,
+               width=max(3, int(s*.065)))
     return (cx, head_y)
 
 def _prop(d, kind, x, y, s):
