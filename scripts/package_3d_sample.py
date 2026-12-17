@@ -93,7 +93,7 @@ silence=subprocess.run(
     ["ffmpeg","-hide_banner","-i",str(FINAL),"-vn","-af","silencedetect=noise=-48dB:d=0.45","-f","null","-"],
     capture_output=True,text=True,timeout=180,
 )
-silence_durations=[float(x) for x in re.findall(r"silence_duration:\\s*([0-9.]+)",silence.stderr)]
+silence_durations=[float(x) for x in re.findall(r"silence_duration:\s*([0-9.]+)",silence.stderr)]
 long_silence=max(silence_durations,default=0.0)
 if long_silence>0.60:
     raise SystemExit(f"Background music continuity QC failed: {long_silence:.2f}s silence detected")
