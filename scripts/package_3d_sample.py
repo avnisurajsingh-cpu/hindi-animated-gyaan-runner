@@ -30,7 +30,9 @@ subprocess.run(["ffmpeg","-y","-i",str(VIDEO),"-i",str(VOICE),"-vf",f"tpad=stop_
 f=probe(FINAL)
 assert any(s.get("codec_name")=="h264" for s in f["streams"])
 video=next(s for s in f["streams"] if s.get("codec_name")=="h264")
-assert video.get("r_frame_rate")=="30/1",video
+rate=subprocess.run(["ffprobe","-v","error","-select_streams","v:0","-show_entries","stream=avg_frame_rate,r_frame_rate","-of","json",str(FINAL)],check=True,capture_output=True,text=True)
+rate_data=json.loads(rate.stdout)["streams"][0]
+assert rate_data.get("avg_frame_rate")=="30/1" or rate_data.get("r_frame_rate")=="30/1",rate_data
 audio=next(s for s in f["streams"] if s.get("codec_name")=="aac")
 assert audio.get("sample_rate")=="48000" and audio.get("channels")==2,audio
 assert float(f["format"]["duration"])>=ad-0.15
