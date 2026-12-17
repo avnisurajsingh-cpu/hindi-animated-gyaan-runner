@@ -176,8 +176,8 @@ def main():
       "-vf",f"minterpolate=fps={FPS}:mi_mode=mci:mc_mode=aobmc:me_mode=bidir,scale=1920:1080:flags=lanczos",
       "-c:v","libx264","-preset","veryfast","-crf","17","-pix_fmt","yuv420p","-r",str(FPS),str(silent)],check=True)
     # Contact sheet for human QA; this is evidence, not an automated visual-quality claim.
-    subprocess.run(["ffmpeg","-y","-i",str(OUT/"blender-shot-1.png"),"-i",str(OUT/"blender-shot-2.png"),
-      "-i",str(OUT/"blender-shot-3.png"),"-filter_complex","[0:v]scale=640:360[a];[1:v]scale=640:360[b];[2:v]scale=640:360[c];[a][b][c]hstack=inputs=3[out]",
+    subprocess.run(["ffmpeg","-y","-i",str(OUT/"blender-shot-01.png"),"-i",str(OUT/"blender-shot-02.png"),
+      "-i",str(OUT/"blender-shot-03.png"),"-filter_complex","[0:v]scale=640:360[a];[1:v]scale=640:360[b];[2:v]scale=640:360[c];[a][b][c]hstack=inputs=3[out]",
       "-map","[out]","-frames:v","1",str(OUT/"cozyclay-3d-scene.png")],check=True)
     print(f"BLENDER_3D_RENDER=PASS; shots=3; duration={TOTAL}s; fps={FPS}; resolution={W}x{H}")
     print("ANIMATED_ELEMENTS=coins_falling,cash_sliding,growth_bars_scaling,coin_rising,camera_moves")
