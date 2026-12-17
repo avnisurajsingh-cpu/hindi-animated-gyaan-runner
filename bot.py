@@ -748,18 +748,33 @@ def _cloudflare_image_bytes(prompt):
         + urllib.parse.quote(CLOUDFLARE_ACCOUNT_ID, safe="")
         + "/ai/run/" + model
     )
+    # FLUX.1 Schnell requires only a prompt; keep the payload minimal and
+    # within the model's documented 2048-character prompt limit.
+    prompt = str(prompt).strip()
+    if not prompt:
+        raise ValueError("Cloudflare image prompt must not be empty.")
+    if len(prompt) > 2048:
+        prompt = prompt[:2048].rsplit(" ", 1)[0]
     request = urllib.request.Request(
         url,
-        data=json.dumps({"prompt": prompt, "steps": 4}).encode("utf-8"),
+        data=json.dumps({"prompt": prompt}).encode("utf-8"),
         headers={
             "Authorization": "Bearer " + CLOUDFLARE_API_TOKEN,
             "Content-Type": "application/json",
-            "User-Agent": "yt-finance-automation",
+            "User-Agent": "hindi-animated-gyaan-runner",
         },
         method="POST",
     )
-    with urllib.request.urlopen(request, timeout=120) as response:
-        raw = response.read()
+    try:
+        with urllib.request.urlopen(request, timeout=120) as response:
+            raw = response.read()
+    except urllib.error.HTTPError as exc:
+        # Surface Cloudflare's structured validation message without exposing
+        # request headers or credentials; status-only logs hid the real cause.
+        detail = exc.read().decode("utf-8", errors="replace")
+        raise RuntimeError(
+            f"Cloudflare Workers AI HTTP {exc.code}: {detail[:1600]}"
+        ) from exc
     try:
         parsed = json.loads(raw.decode("utf-8"))
     except (UnicodeDecodeError, json.JSONDecodeError):
