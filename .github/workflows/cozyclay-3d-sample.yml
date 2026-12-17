@@ -10,7 +10,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: blender-3d-sample-fast
+  group: blender-3d-sample-optimized-v2
   cancel-in-progress: false
 jobs:
   render-3d-sample:
