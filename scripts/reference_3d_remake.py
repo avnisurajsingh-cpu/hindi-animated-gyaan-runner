@@ -73,54 +73,67 @@ def main():
     bpy.ops.object.select_all(action="SELECT"); bpy.ops.object.delete(use_global=False)
     sc=bpy.context.scene; sc.render.engine="BLENDER_EEVEE"
     sc.eevee.taa_render_samples=4
-    sc.render.resolution_x=W; sc.render.resolution_y=H; sc.render.resolution_percentage=50
+    sc.render.resolution_x=W; sc.render.resolution_y=H; sc.render.resolution_percentage=67
     sc.render.fps=FPS; sc.render.image_settings.file_format="PNG"; sc.render.image_settings.color_mode="RGB"
     sc.view_settings.view_transform="AgX"
     sc.frame_start=1; sc.frame_end=DURATION*RENDER_FPS
     sc.world.color=(.22,.22,.22)
     # Beach, ocean, horizon and bright clear sky
-    cube("sand beach",(0,0,-.35),(24,20,.7),sand,.1)
-    cube("ocean",(0,7,-.24),(24,12,.35),sea,.02)
-    cube("sky backdrop",(0,11,8),(30,.3,18),sky,.02)
-    for i in range(9):
-        wave=cube("white sea foam",( -10+i*2.5,1.0+math.sin(i)*.5,-.04),(1.3,.11,.035),white,.04)
-        animate(wave,1,loc=wave.location.copy()); animate(wave,465,loc=(wave.location.x+.9,wave.location.y,-.04))
+    cube("sand beach",(0,-1.8,-.42),(24,12,.72),sand,.08)
+    cube("wet shoreline",(0,2.8,-.25),(24,2.2,.28),mat("wet reflective sand",(.42,.34,.24),.05,.28),.04)
+    cube("ocean",(0,9,-.35),(24,13,.5),sea,.03)
+    cube("sky backdrop",(0,15,8),(30,.3,18),sky,.02)
+    for i in range(5):
+        crest=cube("rolling white wave crest",(0,3.2+i*1.0,-.04),(18,.16,.07),white,.07)
+        animate(crest,1,loc=(0,3.2+i*1.0,-.04))
+        animate(crest,465,loc=(0,-1.2+i*.45,-.02))
+    for i in range(18):
+        uv("ocean glint",(-8+(i%6)*3.1,5+(i//6)*1.8,-.06),(.42,.035,.018),white)
     # fishing man seated on a low beach stool, foreground left
-    torso,head,arm1,arm2=person("fisherman",-2.0,-1.5,0,False)
-    cube("small beach stool",(-2,-1.5,.42),(.72,.62,.18),rubber,.08)
-    rod=cyl("fishing rod",(-1.55,-1.55,1.22),(1.1,-1.3,3.15),.035,rodmat)
-    line=cyl("fishing line",(1.1,-1.3,3.15),(1.25,-1.2,.15),.008,white)
-    bob=uv("red fishing bobber",(1.25,-1.2,.1),(.10,.10,.16),red)
-    animate(bob,1,loc=(1.25,-1.2,.12)); animate(bob,465,loc=(1.25,-1.2,.35))
+    torso,head,arm1,arm2=person("fisherman",-2.35,-2.45,0,False)
+    cube("small beach stool",(-2.35,-2.45,.42),(.72,.62,.18),rubber,.08)
+    rod=cyl("fishing rod",(-1.9,-2.45,1.22),(1.1,-2.1,3.15),.035,rodmat)
+    line=cyl("fishing line",(1.1,-2.1,3.15),(1.25,-2.0,.15),.008,white)
+    bob=uv("red fishing bobber",(1.25,-2.0,.1),(.10,.10,.16),red)
+    animate(bob,1,loc=(1.25,-2.0,.12)); animate(bob,465,loc=(1.25,-2.0,.35))
     # Black luxury car in middle distance, three-quarter view
-    cube("car lower body",(1.3,1.0,.62),(3.6,1.55,.72),black,.22)
-    cube("car cabin",(1.35,1.03,1.18),(1.95,1.35,.78),black,.24)
-    for x in [.05,2.55]:
-        for y in [.16,1.84]:
+    cube("car lower body",(1.15,.15,.62),(3.9,1.72,.76),black,.24)
+    cube("car cabin",(1.18,.18,1.2),(2.05,1.42,.82),black,.24)
+    glass=mat("smoked blue glass",(.025,.10,.15),.35,.12)
+    cube("front windshield",(1.18,-.545,1.22),(1.72,.035,.62),glass,.035)
+    cube("rear windshield",(1.18,.905,1.22),(1.72,.035,.62),glass,.035)
+    cube("front grille",(1.18,-.735,.52),(.95,.035,.20),rubber,.025)
+    for hx in [.0,2.3]:
+        uv("LED headlight",(hx,-.76,.72),(.22,.045,.10),white)
+        uv("red tail lamp",(hx,1.02,.72),(.16,.04,.09),red)
+    for mx in [-.9,3.25]:
+        uv("side mirror",(mx,-.08,1.12),(.16,.12,.10),black)
+    for x in [-.15,2.45]:
+        for y in [-.02,1.02]:
             bpy.ops.mesh.primitive_torus_add(major_radius=.31,minor_radius=.10,major_segments=32,minor_segments=12,location=(x,y,.35),rotation=(math.pi/2,0,0))
             bpy.context.object.data.materials.append(rubber)
             uv("alloy hub",(x,y-.02,.35),(.16,.05,.16),white)
     # suited visitor at right, walking in and gesturing
-    visitor=person("suited visitor",3.0,-1.0,0,True)
+    visitor=person("suited visitor",3.0,-2.15,0,True)
     for idx,obj in enumerate(visitor[2:]):
         animate(obj,1,rot=obj.rotation_euler.copy())
         animate(obj,232,rot=(obj.rotation_euler.x,obj.rotation_euler.y, obj.rotation_euler.z+(.42 if idx==0 else -.42)))
         animate(obj,465,rot=obj.rotation_euler.copy())
     # Camera: vertical social-video composition, full cast and car
-    bpy.ops.object.camera_add(location=(0,-13,6.2)); cam=bpy.context.object
-    cam.rotation_euler=(Vector((0,0,1.35))-cam.location).to_track_quat("-Z","Y").to_euler()
-    cam.data.type="ORTHO"; cam.data.ortho_scale=11.8; sc.camera=cam
+    bpy.ops.object.camera_add(location=(0,-15,6.0)); cam=bpy.context.object
+    cam.rotation_euler=(Vector((0,1.1,1.5))-cam.location).to_track_quat("-Z","Y").to_euler()
+    cam.data.type="ORTHO"; cam.data.ortho_scale=9.2; sc.camera=cam
     bpy.ops.object.light_add(type="AREA",location=(-4,-6,9)); key=bpy.context.object; key.data.energy=1700; key.data.shape="DISK"; key.data.size=7
     bpy.ops.object.light_add(type="AREA",location=(5,2,6)); fill=bpy.context.object; fill.data.energy=900; fill.data.size=6
     # Timed bold keyword cards, with no generated gibberish
-    labels=[("FISHING TIME",1,105),("HEY, BRO!",106,210),("HIGH TIDE?!",211,330),("SAVE THE CAR!",331,465)]
+    labels=[("A QUIET DAY",1,105),("WHO PARKS HERE?",106,210),("THE TIDE IS COMING!",211,330),("MOVE THAT CAR!",331,465)]
     for word,start,end in labels:
-        t=text3d(word,(0,-3.4,3.35),.72,white)
-        animate(t,start,loc=(0,-3.4,3.35)); animate(t,end,loc=(0,-3.4,3.35))
+        t=text3d(word,(0,-4.1,3.45),.52,white)
+        animate(t,start,loc=(0,-4.1,3.45)); animate(t,end,loc=(0,-4.1,3.45))
         # hide outside its active beat
         sc.frame_set(1); t.hide_render=(start!=1); t.keyframe_insert(data_path="hide_render",frame=1)
         sc.frame_set(start); t.hide_render=False; t.keyframe_insert(data_path="hide_render",frame=start)
-        sc.frame_set(min(465,end+1)); t.hide_render=True; t.keyframe_insert(data_path="hide_render",frame=min(300,end+1))
+        sc.frame_set(min(DURATION*RENDER_FPS,end+1)); t.hide_render=True; t.keyframe_insert(data_path="hide_render",frame=min(DURATION*RENDER_FPS,end+1))
     # Reaction beat: suited visitor throws both hands outward, fisherman turns toward him
     for obj in [visitor[2],visitor[3]]:
         animate(obj,326,rot=(obj.rotation_euler.x,obj.rotation_euler.y,obj.rotation_euler.z))
@@ -132,10 +145,15 @@ def main():
         animate(obj,1,loc=original+Vector((4.2,0,0)))
         animate(obj,105,loc=original)
         animate(obj,465,loc=original)
+    for i in range(12):
+        splash=uv("sea spray",(-1.0+i*.42,-.55,.35+(i%3)*.16),(.12,.12,.18),white)
+        animate(splash,300,loc=(-1.0+i*.42,1.9,.08))
+        animate(splash,390,loc=(-1.0+i*.42,-.42,.35+(i%3)*.16))
+        animate(splash,465,loc=(-1.0+i*.42,-.25,.15))
     cam_start=cam.location.copy()
     animate(cam,1,loc=cam_start+Vector((-.4,0,0)))
     animate(cam,210,loc=cam_start)
-    animate(cam,330,loc=cam_start+Vector((.35,0,-.15)))
+    animate(cam,330,loc=cam_start+Vector((.25,0,-.25)))
     animate(cam,465,loc=cam_start)
     sc.render.filepath=str(FRAMES/"f_%04d.png")
     for f in range(1,DURATION*RENDER_FPS+1):
