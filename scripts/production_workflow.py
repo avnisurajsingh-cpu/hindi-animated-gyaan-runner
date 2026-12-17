@@ -31,9 +31,24 @@ async def main():
   path=OUT/f"vo-{i+1:02d}.mp3"
   await edge_tts.Communicate(beat["text"],"hi-IN-MadhurNeural",rate="+5%").save(str(path))
   segments.append(path)
- concat=OUT/"vo-concat.txt"
- concat.write_text("".join(f"file '{p.as_posix()}'\n" for p in segments),encoding="utf-8")
- run(["ffmpeg","-y","-f","concat","-safe","0","-i",str(concat),"-c:a","libmp3lame","-q:a","3",str(VOICE)])
+ # Place each narration segment at its storyboard beat boundary.
+ inputs=[]
+ filters=[]
+ labels=[]
+ for i,(path,start,end) in enumerate(zip(segments,cuts[:-1],cuts[1:])):
+  segdur=probe_duration(path)
+  target=max(0.5,(end-start)*0.88)
+  tempo=max(1.0,segdur/target)
+  if tempo>1.8:
+   raise SystemExit(f"VO line {BEATS[i]['id']} too long for its beat ({segdur:.2f}s); shorten script")
+  label=f"v{i}"
+  delay_ms=int(start*1000)
+  filters.append(f"[{i}:a]atempo={tempo:.4f},adelay={delay_ms}|{delay_ms}[{label}]")
+  labels.append(f"[{label}]")
+  inputs += ["-i",str(path)]
+ graph=";".join(filters+["".join(labels)+f"amix=inputs={len(labels)}:duration=longest:normalize=0,alimiter=limit=0.95[out]"])
+ cmd=["ffmpeg","-y"]+inputs+["-filter_complex",graph,"-map","[out]","-c:a","libmp3lame","-q:a","3",str(VOICE)]
+ run(cmd)
  plan={"format":"storyboard-v1","render_duration_seconds":round(duration,3),"render_structure":"single continuous 3D camera shot; beat markers are editorial QA sections","beats":[]}
  for i,beat in enumerate(BEATS):
   start,end=cuts[i],cuts[i+1]
