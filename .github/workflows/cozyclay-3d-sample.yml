@@ -40,7 +40,7 @@ jobs:
       - name: Upload 3D video and scene evidence
         uses: actions/upload-artifact@v4
         with:
-          name: hindi-finance-cozyclay-3d-sample
+          name: hindi-finance-blender-3d-sample
           path: |
             visual-qa-3d/hindi-finance-3d-sample.mp4
             visual-qa-3d/cozyclay-3d-scene.png
@@ -64,4 +64,4 @@ jobs:
             -F "chat_id=${TELEGRAM_CHAT_ID}" \
             -F "video=@visual-qa-3d/hindi-finance-3d-sample.mp4;type=video/mp4" \
             -F "supports_streaming=true" \
-            -F "caption=HINDI ANIMATED GYAAN V2 — CozyClay 3D finance sample. Review requested. YouTube public upload remains OFF."
+            -F "caption=HINDI ANIMATED GYAAN V2 — Blender 3D finance sample. Review requested. YouTube public upload remains OFF."
