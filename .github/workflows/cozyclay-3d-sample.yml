@@ -1,0 +1,73 @@
+name: CozyClay 3D finance sample
+on:
+  push:
+    paths:
+      - "scripts/cozyclay_3d_export.mjs"
+      - "scripts/package_3d_sample.py"
+      - ".github/workflows/cozyclay-3d-sample.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: cozyclay-3d-sample
+  cancel-in-progress: false
+jobs:
+  render-3d-sample:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.19.0"
+          cache: npm
+          cache-dependency-path: /tmp/cozyclay/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install FFmpeg and Python voice tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python -m pip install --upgrade pip
+          pip install edge-tts
+      - name: Checkout and build CozyClay
+        run: |
+          git clone --depth 1 https://github.com/HaD0Yun/CozyClay.git /tmp/cozyclay
+          cd /tmp/cozyclay
+          npm ci
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+          npm run build
+      - name: Render real 3D scene to MP4
+        run: |
+          mkdir -p visual-qa-3d
+          cd /tmp/cozyclay
+          OUTPUT_DIR="$GITHUB_WORKSPACE/visual-qa-3d" node "$GITHUB_WORKSPACE/scripts/cozyclay_3d_export.mjs"
+      - name: Add Hindi narration and verify final MP4
+        run: python scripts/package_3d_sample.py
+      - name: Upload 3D video and scene evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: hindi-finance-cozyclay-3d-sample
+          path: |
+            visual-qa-3d/hindi-finance-3d-sample.mp4
+            visual-qa-3d/cozyclay-3d-scene.png
+            visual-qa-3d/cozyclay-finance-3d-silent.mp4
+          if-no-files-found: error
+          retention-days: 7
+      - name: Send 3D sample to Telegram for review
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          set -euo pipefail
+          test -n "$TELEGRAM_BOT_TOKEN"
+          test -n "$TELEGRAM_CHAT_ID"
+          test -s visual-qa-3d/hindi-finance-3d-sample.mp4
+          curl --fail --silent --show-error --retry 2 --retry-delay 3 \
+            -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendVideo" \
+            -F "chat_id=${TELEGRAM_CHAT_ID}" \
+            -F "video=@visual-qa-3d/hindi-finance-3d-sample.mp4;type=video/mp4" \
+            -F "supports_streaming=true" \
+            -F "caption=HINDI ANIMATED GYAAN V2 — CozyClay 3D finance sample. Review requested. YouTube public upload remains OFF."
