@@ -1,4 +1,4 @@
-name: CozyClay 3D finance sample
+name: Blender 3D finance sample
 on:
   push:
     paths:
@@ -10,7 +10,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: cozyclay-3d-sample-fast
+  group: blender-3d-sample-fast
   cancel-in-progress: false
 jobs:
   render-3d-sample:
