@@ -2,17 +2,14 @@ import asyncio
 import json
 import subprocess
 from pathlib import Path
-import edge_tts
 
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/"visual-qa-3d"
 VIDEO=OUT/"cozyclay-finance-3d-silent.mp4"
 VOICE=OUT/"hindi-narration.mp3"
 FINAL=OUT/"hindi-finance-3d-sample.mp4"
-TEXT="खर्च सोचकर करें। बचत पहले रखें। छोटी बचत, समय के साथ बड़ी बनती है।"
-async def main():
-    await edge_tts.Communicate(TEXT,"hi-IN-MadhurNeural",rate="+8%",volume="+0%",pitch="+0Hz").save(str(VOICE))
-asyncio.run(main())
+if not VOICE.is_file() or VOICE.stat().st_size<1000:
+    raise SystemExit("Segmented Hindi voiceover missing; run scripts/production_workflow.py first")
 def probe(path):
     p=subprocess.run(["ffprobe","-v","error","-show_entries","format=duration:stream=codec_name,width,height,sample_rate,channels,r_frame_rate","-of","json",str(path)],check=True,capture_output=True,text=True)
     return json.loads(p.stdout)
