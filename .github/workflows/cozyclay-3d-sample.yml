@@ -5,6 +5,9 @@ on:
       - "scripts/blender_finance_3d.py"
       - "scripts/package_3d_sample.py"
       - "scripts/production_workflow.py"
+      - "scripts/install_audio_bundle.py"
+      - "audio_pipeline.py"
+      - "assets/audio_bundle_parts/**"
       - ".github/workflows/cozyclay-3d-sample.yml"
   workflow_dispatch:
 permissions:
@@ -29,6 +32,12 @@ jobs:
           ldconfig -p | grep -E 'libEGL.so.1|libGL.so.1'
           python -m pip install --upgrade pip
           pip install edge-tts
+      - name: Install verified Kenney CC0 sound library
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/hindi-gyaan-audio
+          cat assets/audio_bundle_parts/part-*.b64 | base64 --decode > /tmp/hindi-gyaan-audio/kenney-audio.zip
+          python scripts/install_audio_bundle.py --bundle /tmp/hindi-gyaan-audio/kenney-audio.zip --project-root .
       - name: Render three animated Blender 3D story shots
         env:
           LIBGL_ALWAYS_SOFTWARE: "1"
