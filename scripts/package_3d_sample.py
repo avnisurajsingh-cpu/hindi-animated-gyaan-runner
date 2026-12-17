@@ -24,9 +24,9 @@ assert (vs["width"],vs["height"])==(1920,1080),vs
 duration=float(v["format"]["duration"])
 a=probe(VOICE)
 ad=float(a["format"]["duration"])
-if ad>duration:
-    raise SystemExit(f"Hindi narration ({ad:.2f}s) exceeds 3D video ({duration:.2f}s)")
-subprocess.run(["ffmpeg","-y","-i",str(VIDEO),"-i",str(VOICE),"-filter:a","highpass=f=80,lowpass=f=14500,loudnorm=I=-16:TP=-1.5:LRA=11","-c:v","libx264","-preset","veryfast","-crf","18","-r","30","-pix_fmt","yuv420p","-c:a","aac","-b:a","192k","-ar","48000","-ac","2","-shortest",str(FINAL)],check=True,capture_output=True)
+pad=max(1.0,ad-duration+0.5)
+# Hold the final rendered frame when narration runs slightly longer than the camera shot.
+subprocess.run(["ffmpeg","-y","-i",str(VIDEO),"-i",str(VOICE),"-vf",f"tpad=stop_mode=clone:stop_duration={pad:.3f}","-filter:a","highpass=f=80,lowpass=f=14500,loudnorm=I=-16:TP=-1.5:LRA=11","-c:v","libx264","-preset","veryfast","-crf","18","-r","30","-pix_fmt","yuv420p","-c:a","aac","-b:a","192k","-ar","48000","-ac","2","-shortest",str(FINAL)],check=True,capture_output=True)
 f=probe(FINAL)
 assert any(s.get("codec_name")=="h264" for s in f["streams"])
 video=next(s for s in f["streams"] if s.get("codec_name")=="h264")
