@@ -72,8 +72,8 @@ def text3d(body,loc,size,material):
 def main():
     bpy.ops.object.select_all(action="SELECT"); bpy.ops.object.delete(use_global=False)
     sc=bpy.context.scene; sc.render.engine="BLENDER_EEVEE"
-    sc.eevee.taa_render_samples=8
-    sc.render.resolution_x=W; sc.render.resolution_y=H; sc.render.resolution_percentage=100
+    sc.eevee.taa_render_samples=4
+    sc.render.resolution_x=W; sc.render.resolution_y=H; sc.render.resolution_percentage=50
     sc.render.fps=FPS; sc.render.image_settings.file_format="PNG"; sc.render.image_settings.color_mode="RGB"
     sc.view_settings.view_transform="AgX"
     sc.frame_start=1; sc.frame_end=DURATION*RENDER_FPS
