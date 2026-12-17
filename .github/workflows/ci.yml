@@ -111,6 +111,7 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+      # This delivery step uses repository-level Actions secrets in THIS runner repository.
       - name: Send stickman visual QA sample to Telegram
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
