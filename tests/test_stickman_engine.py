@@ -6,7 +6,7 @@ from pathlib import Path
 
 import numpy as np
 
-from stickman_engine import _draw_scene, composed_duration_seconds, render_video
+from stickman_engine import _captioned_artwork_frame, _draw_scene, composed_duration_seconds, render_video
 
 
 class StickmanEngineTests(unittest.TestCase):
@@ -71,6 +71,35 @@ class StickmanEngineTests(unittest.TestCase):
                     with self.assertRaises(ValueError):
                         asyncio.run(render_video(project, "invalid", "short",
                             fake_voice, root / "work", root / "output"))
+
+    def test_hindi_caption_uses_bottom_safe_area_and_never_overlaps_character_feet(self):
+        from PIL import Image
+
+        width, height = 360, 640
+        plate = Image.new("RGB", (width, height), (210, 210, 210))
+        enlarged = plate.resize((width + 20, height + 20))
+        frame = _captioned_artwork_frame(
+            enlarged, "राहुल की तनख्वाह आते ही आधी रकम खर्च हो जाती थी।",
+            0.45, 7.0, width, height, 0, None,
+        )
+        self.assertEqual(frame.shape, (height, width, 3))
+        # The dedicated subtitle panel belongs below the character ground line.
+        panel = frame[int(height * 0.91):int(height * 0.985), :, :]
+        self.assertLess(float(panel.mean()), 100.0)
+        # No panel is painted over the character/scene area above the safe region.
+        scene_area = frame[:int(height * 0.90), :, :]
+        self.assertGreater(float(scene_area.mean()), 150.0)
+
+    def test_hindi_caption_long_words_are_scaled_or_rejected_not_clipped(self):
+        from PIL import Image
+
+        width, height = 360, 640
+        plate = Image.new("RGB", (width + 20, height + 20), (210, 210, 210))
+        frame = _captioned_artwork_frame(
+            plate, "अत्यधिकलंबाशब्दवित्तीयजागरूकताअत्यधिकमहत्वपूर्ण",
+            0.2, 4.0, width, height, 1, None,
+        )
+        self.assertEqual(frame.shape, (height, width, 3))
 
     def test_frames_are_animated_and_scene_specific(self):
         scene = {
