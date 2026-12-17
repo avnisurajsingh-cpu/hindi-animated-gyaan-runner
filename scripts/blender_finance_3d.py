@@ -12,6 +12,7 @@ if FRAMES.exists():
     import shutil; shutil.rmtree(FRAMES)
 FRAMES.mkdir(parents=True)
 W,H,FPS=1920,1080,30
+RENDER_FPS=15  # render half the temporal samples, then motion-interpolate to delivery 30 fps
 SHOT_SECONDS=4
 TOTAL=SHOT_SECONDS*3
 GOLD=(0.72,0.38,0.045,1)
@@ -161,17 +162,19 @@ def main():
     for idx,build in enumerate(shot_builders):
         build()
         s=bpy.context.scene
-        for frame in range(1,SHOT_SECONDS*FPS+1):
-            s.frame_set(frame)
-            s.render.filepath=str(FRAMES/f"frame_{idx*SHOT_SECONDS*FPS+frame:04d}.png")
+        for frame in range(1,SHOT_SECONDS*RENDER_FPS+1):
+            source_frame=1+(frame-1)*(FPS//RENDER_FPS)
+            s.frame_set(source_frame)
+            s.render.filepath=str(FRAMES/f"frame_{idx*SHOT_SECONDS*RENDER_FPS+frame:04d}.png")
             bpy.ops.render.render(write_still=True)
         # Save a representative frame for independent human visual review.
-        s.frame_set(SHOT_SECONDS*FPS//2)
+        s.frame_set(1+(SHOT_SECONDS*RENDER_FPS//2-1)*(FPS//RENDER_FPS))
         s.render.filepath=str(OUT/f"blender-shot-{idx+1:02d}.png")
         bpy.ops.render.render(write_still=True)
     silent=OUT/"cozyclay-finance-3d-silent.mp4"
-    subprocess.run(["ffmpeg","-y","-framerate",str(FPS),"-i",str(FRAMES/"frame_%04d.png"),
-      "-vf","scale=1920:1080:flags=lanczos","-c:v","libx264","-preset","veryfast","-crf","17","-pix_fmt","yuv420p","-r",str(FPS),str(silent)],check=True)
+    subprocess.run(["ffmpeg","-y","-framerate",str(RENDER_FPS),"-i",str(FRAMES/"frame_%04d.png"),
+      "-vf",f"minterpolate=fps={FPS}:mi_mode=mci:mc_mode=aobmc:me_mode=bidir,scale=1920:1080:flags=lanczos",
+      "-c:v","libx264","-preset","veryfast","-crf","17","-pix_fmt","yuv420p","-r",str(FPS),str(silent)],check=True)
     # Contact sheet for human QA; this is evidence, not an automated visual-quality claim.
     subprocess.run(["ffmpeg","-y","-i",str(OUT/"blender-shot-1.png"),"-i",str(OUT/"blender-shot-2.png"),
       "-i",str(OUT/"blender-shot-3.png"),"-filter_complex","[0:v]scale=640:360[a];[1:v]scale=640:360[b];[2:v]scale=640:360[c];[a][b][c]hstack=inputs=3[out]",
