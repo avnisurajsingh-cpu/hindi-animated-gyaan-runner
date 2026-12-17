@@ -14,7 +14,8 @@ BEATS=[
  {"id":"03-payoff","title":"Chhoti bachat, bada asar","text":"छोटी बचत भी समय के साथ बड़ी बन सकती है।","visual":"Rising growth bars; communicate gradual compounding."}
 ]
 def run(args):
- return subprocess.run(args,check=True,capture_output=True,text=True).stdout
+ result=subprocess.run(args,check=True,capture_output=True,text=True)
+ return result.stdout+"\n"+result.stderr
 def probe_duration(path):
  data=json.loads(run(["ffprobe","-v","error","-show_entries","format=duration","-of","json",str(path)]))
  return float(data["format"]["duration"])
