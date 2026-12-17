@@ -76,7 +76,7 @@ try {
   const exportInfo={frameCount:exported.frameCount,blobSize:exported.blobSize,mimeType:exported.mimeType};
   const path=OUT+"/cozyclay-finance-3d-silent.mp4";
   await writeFile(path,Buffer.from(exported.base64,"base64"));
-  if(exportInfo.frameCount!==360) throw new Error("Unexpected 3D export frame count: "+JSON.stringify(exportInfo));
+  if(exportInfo.frameCount!==FRAMES) throw new Error("Unexpected 3D export frame count: "+JSON.stringify(exportInfo));
   if(errors.length) throw new Error("Browser errors: "+errors.join(" | "));
   console.log("COZYCLAY_3D_EXPORT="+JSON.stringify({...exportInfo,path}));
   await context.close();
