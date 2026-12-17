@@ -43,7 +43,9 @@ jobs:
           cd /tmp/cozyclay
           cp "$GITHUB_WORKSPACE/scripts/cozyclay_3d_export.mjs" ./cozyclay_3d_export.mjs
           OUTPUT_DIR="$GITHUB_WORKSPACE/visual-qa-3d" node ./cozyclay_3d_export.mjs
-      - name: Add Hindi narration and verify final MP4
+      - name: Build storyboard, segmented Hindi VO and scene QA
+        run: python scripts/production_workflow.py
+      - name: Mix synchronized narration and verify final MP4
         run: python scripts/package_3d_sample.py
       - name: Upload 3D video and scene evidence
         uses: actions/upload-artifact@v4
@@ -53,6 +55,8 @@ jobs:
             visual-qa-3d/hindi-finance-3d-sample.mp4
             visual-qa-3d/cozyclay-3d-scene.png
             visual-qa-3d/cozyclay-finance-3d-silent.mp4
+            visual-qa-3d/storyboard.json
+            visual-qa-3d/beat-*.jpg
           if-no-files-found: error
           retention-days: 7
       - name: Send 3D sample to Telegram for review
