@@ -1,0 +1,29 @@
+name: Public Runner Availability Check
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: runner-availability-check
+  cancel-in-progress: false
+
+jobs:
+  runner-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify GitHub-hosted runner allocation
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "RUNNER_CHECK=started"
+          echo "OS=$(uname -s)"
+          echo "ARCH=$(uname -m)"
+          echo "PYTHON=$(python3 --version)"
+          echo "FFMPEG=$(command -v ffmpeg || true)"
+          echo "RUNNER_CHECK=passed"
