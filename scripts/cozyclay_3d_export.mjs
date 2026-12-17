@@ -5,7 +5,7 @@ import { setTimeout as delay } from "node:timers/promises";
 
 const OUT = process.env.OUTPUT_DIR || "../visual-qa-3d";
 const URL = "http://127.0.0.1:5180/app/";
-const FRAMES = 192;
+const FRAMES = 216;
 const scene = {
   version: 4,
   activeSceneId: "finance-3d-sample",
