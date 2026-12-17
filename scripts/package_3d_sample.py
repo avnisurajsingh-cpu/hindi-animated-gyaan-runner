@@ -9,7 +9,7 @@ OUT=ROOT/"visual-qa-3d"
 VIDEO=OUT/"cozyclay-finance-3d-silent.mp4"
 VOICE=OUT/"hindi-narration.mp3"
 FINAL=OUT/"hindi-finance-3d-sample.mp4"
-TEXT="खर्च लिखिए, बचत पहले अलग रखिए। छोटी बचत और समय मिलकर आर्थिक मजबूती बनाते हैं।"
+TEXT="खर्च सोचकर करें। बचत पहले रखें। छोटी बचत, समय के साथ बड़ी बनती है।"
 async def main():
     await edge_tts.Communicate(TEXT,"hi-IN-MadhurNeural",rate="+8%",volume="+0%",pitch="+0Hz").save(str(VOICE))
 asyncio.run(main())
