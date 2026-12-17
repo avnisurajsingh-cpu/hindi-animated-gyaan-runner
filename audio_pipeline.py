@@ -244,8 +244,11 @@ def mix_video_audio(video_path: Path, output_path: Path, music_path: Path | None
 
     # Light voice cleanup: remove low rumble and gently level Hindi narration.
     filters = [
-        "[0:a]aresample=48000,highpass=f=75,lowpass=f=14500,"
-        "acompressor=threshold=0.125:ratio=2.2:attack=12:release=180:makeup=1.4,"
+        "[0:a]aresample=48000,highpass=f=80,lowpass=f=14500,"
+        "afftdn=nf=-25:tn=1,"
+        "equalizer=f=220:t=q:w=1.0:g=-1.8,"
+        "equalizer=f=3200:t=q:w=1.1:g=1.2,"
+        "acompressor=threshold=0.10:ratio=2.6:attack=8:release=220:makeup=1.25,"
         "asetpts=PTS-STARTPTS[voice]"
     ]
     mix_labels = ["[voice]"]
