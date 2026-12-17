@@ -1,6 +1,7 @@
 import asyncio
 import json
 import math
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -87,11 +88,20 @@ f=probe(FINAL)
 audio_qc=audio_quality_check(FINAL)
 if not audio_qc.get("passed"):
     raise SystemExit("Final soundtrack audio QC failed")
+# A music bed must remain audible through narration pauses; reject voice-only or silent-gap exports.
+silence=subprocess.run(
+    ["ffmpeg","-hide_banner","-i",str(FINAL),"-vn","-af","silencedetect=noise=-48dB:d=0.45","-f","null","-"],
+    capture_output=True,text=True,timeout=180,
+)
+silence_durations=[float(x) for x in re.findall(r"silence_duration:\\s*([0-9.]+)",silence.stderr)]
+long_silence=max(silence_durations,default=0.0)
+if long_silence>0.60:
+    raise SystemExit(f"Background music continuity QC failed: {long_silence:.2f}s silence detected")
 manifest={
     "music":{"file":music_path.name,"type":"verified_cc0" if licensed_music else "original_synthesized","continuous":True,"ducked_under_voice":True,"gain":0.34},
     "sound_effects":sfx_events,
     "voice":"Hindi TTS narration",
-    "mix":{"sample_rate":audio_qc["sample_rate"],"channels":audio_qc["channels"],"mean_volume_db":audio_qc["mean_volume_db"],"peak_volume_db":audio_qc["peak_volume_db"]},
+    "mix":{"sample_rate":audio_qc["sample_rate"],"channels":audio_qc["channels"],"mean_volume_db":audio_qc["mean_volume_db"],"peak_volume_db":audio_qc["peak_volume_db"],"max_detected_silence_seconds":round(long_silence,3)},
 }
 (OUT/"audio_mix_manifest.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2),"utf-8")
 assert any(s.get("codec_name")=="h264" for s in f["streams"])
@@ -109,4 +119,5 @@ print("3D_SAMPLE_VIDEO=1920x1080 H.264")
 print("3D_SAMPLE_AUDIO=AAC 48kHz stereo; Hindi TTS + ducked music + timed scene SFX")
 print("3D_SAMPLE_AUDIO_QC="+json.dumps(audio_qc))
 print("3D_SAMPLE_SFX_EVENTS="+str(len(sfx_events)))
+print("3D_SAMPLE_MUSIC_CONTINUITY=PASS; max_silence="+str(round(long_silence,3))+"s")
 print("3D_SAMPLE_DECODE=PASS")
