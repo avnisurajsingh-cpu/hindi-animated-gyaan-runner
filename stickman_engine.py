@@ -234,10 +234,29 @@ def _prepare_camera_artwork(image, width, height):
     )
 
 
+def _caption_lines(draw, text, font, max_width, stroke_width=0):
+    """Wrap Hindi caption text on word boundaries without clipping glyphs."""
+    words = str(text).split()
+    if not words:
+        return []
+    lines = []
+    current = ""
+    for word in words:
+        candidate = f"{current} {word}".strip()
+        box = draw.textbbox((0, 0), candidate, font=font, stroke_width=stroke_width)
+        if current and box[2] - box[0] > max_width:
+            lines.append(current)
+            current = word
+        else:
+            current = candidate
+    if current:
+        lines.append(current)
+    return lines
+
+
 def _captioned_artwork_frame(enlarged, narration, t, duration, width, height, scene_index, scene=None):
-    """Apply a restrained pan and narration-timed 1-3 word Hindi captions."""
+    """Apply camera motion and a legible, isolated Hindi subtitle safe-area panel."""
     progress = min(1.0, max(0.0, float(t) / max(0.01, duration)))
-    # Overscan is prepared once; each frame only crops and draws captions.
     max_x, max_y = enlarged.width - width, enlarged.height - height
     direction = -1 if scene_index % 2 else 1
     pan_x = int(max_x * (0.5 + direction * 0.22 * (progress - 0.5)))
@@ -247,46 +266,62 @@ def _captioned_artwork_frame(enlarged, narration, t, duration, width, height, sc
         from illustrated_scene import render_character_overlay
         character_layer = render_character_overlay(scene, scene_index, t, duration, width, height)
         frame = Image.alpha_composite(frame.convert("RGBA"), character_layer).convert("RGB")
-    draw = ImageDraw.Draw(frame)
 
     words = str(narration).split()
     if words:
         group_size = 2
         groups = max(1, math.ceil(len(words) / group_size))
         active = min(groups - 1, int(progress * groups))
-        tokens = words[active * group_size:(active + 1) * group_size]
-        font_size = max(28, int(min(width, height) * 0.044))
-        font = _font(font_size, True, " ".join(tokens))
-        stroke = max(2, int(min(width, height) * 0.003))
-        spacing = max(8, int(font_size * 0.24))
-        widths = []
-        for token in tokens:
-            bounds = draw.textbbox((0, 0), token, font=font, stroke_width=stroke)
-            widths.append(bounds[2] - bounds[0])
-        total_width = sum(widths) + spacing * max(0, len(widths) - 1)
-        while total_width > width * 0.86 and font_size > 24:
+        caption = " ".join(words[active * group_size:(active + 1) * group_size])
+        draw = ImageDraw.Draw(frame)
+        font_size = max(32, int(min(width, height) * 0.050))
+        max_text_width = int(width * 0.86)
+        stroke = max(1, int(min(width, height) * 0.0015))
+        font = _font(font_size, True, caption)
+        lines = _caption_lines(draw, caption, font, max_text_width, stroke)
+        while len(lines) > 2 and font_size > 30:
             font_size -= 2
-            font = _font(font_size, True, " ".join(tokens))
-            widths = [draw.textbbox((0, 0), token, font=font, stroke_width=stroke)[2]
-                      - draw.textbbox((0, 0), token, font=font, stroke_width=stroke)[0]
-                      for token in tokens]
-            total_width = sum(widths) + spacing * max(0, len(widths) - 1)
-        x = (width - total_width) // 2
-        cy = int(height * 0.89)
-        for token_index, (token, token_width) in enumerate(zip(tokens, widths)):
-            center_x = x + token_width // 2
-            if token_index == len(tokens) - 1:
-                token_height = font_size * 1.18
-                draw.rounded_rectangle(
-                    (x - 7, cy - token_height // 2, x + token_width + 7, cy + token_height // 2),
-                    radius=max(5, font_size // 7), fill=(255, 211, 66),
-                )
-                draw.text((center_x, cy), token, font=font, fill=(25, 25, 25),
-                          anchor="mm", stroke_width=1, stroke_fill=(25, 25, 25))
-            else:
-                draw.text((center_x, cy), token, font=font, fill=(255, 255, 255),
-                          anchor="mm", stroke_width=stroke, stroke_fill=(0, 0, 0))
-            x += token_width + spacing
+            font = _font(font_size, True, caption)
+            lines = _caption_lines(draw, caption, font, max_text_width, stroke)
+        if len(lines) > 2:
+            # A long unbreakable token is scaled down rather than clipped.
+            font_size = 30
+            font = _font(font_size, True, caption)
+            lines = _caption_lines(draw, caption, font, max_text_width, stroke)
+        line_boxes = [draw.textbbox((0, 0), line, font=font, stroke_width=stroke) for line in lines]
+        line_heights = [max(1, box[3] - box[1]) for box in line_boxes]
+        line_widths = [max(1, box[2] - box[0]) for box in line_boxes]
+        gap = max(4, int(font_size * 0.12))
+        text_height = sum(line_heights) + gap * max(0, len(lines) - 1)
+        pad_x = max(22, int(width * 0.035))
+        pad_y = max(14, int(height * 0.012))
+        panel_width = min(width - 2 * pad_x, max(line_widths) + 2 * pad_x)
+        panel_height = text_height + 2 * pad_y
+        # Reserve the bottom 8.5% as a dedicated subtitle safe area, below the figures.
+        panel_bottom = int(height * 0.985)
+        panel_top = panel_bottom - panel_height
+        min_top = int(height * 0.905)
+        if panel_top < min_top:
+            raise ValueError(
+                f"Hindi caption exceeds the safe-area height: {panel_height}px > "
+                f"{panel_bottom - min_top}px"
+            )
+        panel_left = (width - panel_width) // 2
+        panel_right = panel_left + panel_width
+        draw.rounded_rectangle(
+            (panel_left, panel_top, panel_right, panel_bottom),
+            radius=max(12, int(font_size * 0.24)),
+            fill=(13, 21, 34),
+            outline=(255, 205, 74),
+            width=max(2, int(min(width, height) * 0.002)),
+        )
+        y = panel_top + pad_y
+        for line, box, line_height in zip(lines, line_boxes, line_heights):
+            # Correct for font bearings so matras and descenders remain inside the panel.
+            x = (width - (box[2] - box[0])) // 2 - box[0]
+            draw.text((x, y - box[1]), line, font=font, fill=(255, 255, 255),
+                      stroke_width=stroke, stroke_fill=(0, 0, 0))
+            y += line_height + gap
     return np.asarray(frame)
 
 
