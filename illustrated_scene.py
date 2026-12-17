@@ -134,8 +134,8 @@ def _cartoon_person(d, x, ground, scale, t, pose, palette, facing=1):
     phase = 2.0 * math.pi * 1.35 * float(t)
     wave = math.sin(phase)
     stride = math.sin(phase)
-    bob = abs(math.sin(phase)) * s * 0.035 if pose == "walk" else math.sin(phase * .5) * s * .009
-    lean = math.sin(phase) * s * .025 if pose == "walk" else 0.0
+    bob = abs(math.sin(phase)) * s * 0.045 if pose == "walk" else math.sin(phase * .75) * s * .022
+    lean = math.sin(phase) * s * .035 if pose == "walk" else math.sin(phase * .5) * s * .018
     cx = x + lean
     head_y = ground - s * 1.62 + bob
     hr = s * .245
@@ -192,9 +192,10 @@ def _cartoon_person(d, x, ground, scale, t, pose, palette, facing=1):
             elbow = (cx+side*s*.30, shoulder_y-s*.20+pulse)
             hand = (cx+side*s*.43, shoulder_y-s*.48+pulse)
         else:
-            gesture = math.sin(phase + (0 if side < 0 else math.pi))
-            elbow = (cx+side*s*(.28+.025*gesture), shoulder_y+s*(.29+.025*gesture))
-            hand = (cx+side*s*(.42+.07*max(0, gesture)), shoulder_y+s*(.46-.07*max(0, gesture)))
+            gesture = math.sin(phase * .85 + (0 if side < 0 else math.pi))
+            emphasis = max(0.0, gesture)
+            elbow = (cx+side*s*(.28+.065*gesture), shoulder_y+s*(.29-.055*emphasis))
+            hand = (cx+side*s*(.42+.15*emphasis), shoulder_y+s*(.46-.19*emphasis))
         arms.append((shoulder, elbow, hand))
     for shoulder, elbow, hand in arms:
         d.line((shoulder, elbow, hand), fill=shirt, width=line_w, joint="curve")
