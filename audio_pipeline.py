@@ -230,8 +230,9 @@ def mix_video_audio(video_path: Path, output_path: Path, music_path: Path | None
     filters.append(
         "".join(mix_labels) +
         f"amix=inputs={len(mix_labels)}:duration=first:dropout_transition=2,"
-        "loudnorm=I=-16:TP=-1.5:LRA=11,"
-        "alimiter=limit=0.84:attack=5:release=50[aout]"
+        "loudnorm=I=-16:TP=-3.0:LRA=11,"
+        "alimiter=limit=0.70:attack=5:release=50,"
+        "volume=0.75[aout]"
     )
     output_path.parent.mkdir(parents=True, exist_ok=True)
     command = [
