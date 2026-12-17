@@ -62,6 +62,22 @@ class IllustratedSceneTests(unittest.TestCase):
                 # Nontrivial pixel change proves body/limb pose changes, not camera-only motion.
                 self.assertGreater(int(np.abs(a.astype(np.int16)-b.astype(np.int16)).sum()), 1500)
 
+    def test_phone_prop_and_warning_accents_animate_with_scene_action(self):
+        scene = {
+            "narration": "मोबाइल पर धोखे वाला ओटीपी मैसेज आया",
+            "visual_prompt": "phone scam warning",
+        }
+        first = np.asarray(render_character_overlay(scene, 0, 0.12, 2.0, 360, 640))
+        later = np.asarray(render_character_overlay(scene, 0, 0.38, 2.0, 360, 640))
+        # The scene must change through prop vibration and warning accents as well
+        # as the articulated figure; a camera-only difference is not sufficient.
+        self.assertGreater(
+            int(np.abs(first.astype(np.int16) - later.astype(np.int16)).sum()),
+            2500,
+        )
+        self.assertEqual(first.shape, (640, 360, 4))
+        self.assertGreater(int(first[:, :, 3].sum()), 10000)
+
     def test_character_torso_is_line_based_not_filled_puppet_body(self):
         frame = np.asarray(render_character_overlay(
             {"narration": "रवि अपने दोस्त से बात कर रहा है", "visual_prompt": "home"},
