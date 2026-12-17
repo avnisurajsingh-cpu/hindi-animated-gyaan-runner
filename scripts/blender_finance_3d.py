@@ -58,6 +58,10 @@ def cyl(name,loc,radius,depth,material,vertices=64):
 def text_obj(body,loc,size,material):
     bpy.ops.object.text_add(location=loc, rotation=(math.radians(90),0,0))
     o=bpy.context.object; o.name="Typography: "+body; o.data.body=body; o.data.size=size
+    devanagari=Path("/usr/share/fonts/truetype/noto/NotoSansDevanagari-Regular.ttf")
+    if devanagari.is_file():
+        try: o.data.font=bpy.data.fonts.load(str(devanagari), check_existing=True)
+        except TypeError: o.data.font=bpy.data.fonts.load(str(devanagari))
     o.data.extrude=0.008; o.data.bevel_depth=0.002; o.data.materials.append(material)
     return o
 def animate(o,frame,loc=None,rot=None,scale=None):
@@ -108,7 +112,7 @@ def shot_one():
         animate(coin,1,loc=coin.location.copy(),rot=coin.rotation_euler.copy())
         animate(coin,45,loc=(coin.location.x*0.55,-0.1,1.4+(i%3)*0.16),rot=(math.radians(90),0,math.radians(160)))
         animate(coin,95,loc=(coin.location.x*0.3,0,0.55+(i%3)*0.12),rot=(math.radians(90),0,math.radians(360)))
-    text_obj("SAVE FIRST",( -2.55,-0.08,3.0),0.43,paper)
+    text_obj("पहले बचत करें",( -2.55,-0.08,3.0),0.43,paper)
     cam=setup_camera((4.5,-9,5.1),(0,0,1.35),48)
     animate(cam,1,loc=(5.2,-10,5.5)); animate(cam,120,loc=(3.9,-8.2,4.6))
     scene_common(1)
@@ -124,8 +128,10 @@ def shot_two():
     cash=cube("Cash bundle",(-2.25,-0.2,0.42),(0.9,0.55,0.2),green,0.05)
     for j in range(4):
         stripe=cube(f"Cash band {j}",(-2.25,-0.2,0.54+j*0.018),(0.92,0.07,0.012),gold,0.008)
+        animate(stripe,1,loc=(-3.5,-0.2,0.54+j*0.018))
+        animate(stripe,70,loc=(-2.25,-0.2,0.54+j*0.018))
     animate(cash,1,loc=(-3.5,-0.2,0.42)); animate(cash,70,loc=(-2.25,-0.2,0.42))
-    text_obj("PLAN YOUR SPENDING",(-1.65,-1.18,0.48),0.28,ink)
+    text_obj("खर्च की योजना बनाएं",(-1.65,-1.18,0.48),0.28,ink)
     cam=setup_camera((0,-6.8,7.5),(0,0,0.25),48)
     animate(cam,1,loc=(-1.0,-7.5,7.2)); animate(cam,120,loc=(0.5,-6.1,6.1))
     scene_common(121)
@@ -139,7 +145,7 @@ def shot_three():
     baseline=cube("Chart baseline",(0,0,-0.02),(4.6,1.05,0.12),ink,0.04)
     coin=cyl("Rising golden reward",(1.56,-0.08,3.5),0.36,0.12,gold,64)
     animate(coin,1,loc=(1.56,-0.08,0.7)); animate(coin,105,loc=(1.56,-0.08,3.75),rot=(0,0,math.radians(360)))
-    text_obj("SMALL SAVINGS. BIGGER FUTURE.",(-2.55,-0.9,3.55),0.25,paper)
+    text_obj("छोटी बचत, बड़ा भविष्य",(-2.55,-0.9,3.55),0.25,paper)
     cam=setup_camera((4.5,-9,5.3),(0,0,1.35),48)
     animate(cam,1,loc=(5.1,-10,5.4)); animate(cam,120,loc=(3.5,-8,4.7))
     scene_common(241)
