@@ -1,5 +1,4 @@
 """Render a real, deterministic stickman sample for visual QA in CI."""
-import asyncio
 import shutil
 import subprocess
 from pathlib import Path
@@ -29,24 +28,12 @@ SCENES = [
     {"narration": "अगले महीने उसने पूरा बिल समय पर चुका दिया।", "visual_prompt": "paid bill savings", "badge": "SMART MOVE"},
 ]
 
-async def offline_voice(text, path):
-    path = Path(path)
-    wav = path.with_suffix(".wav")
-    subprocess.run(["espeak-ng", "-v", "hi", "-s", "145", "-w", str(wav), text],
-                   check=True, capture_output=True)
-    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(wav),
-                    "-af", "apad=whole_dur=7.0", "-t", "7.0",
-                    "-codec:a", "libmp3lame", "-q:a", "5", str(path)],
-                   check=True, capture_output=True)
-    wav.unlink(missing_ok=True)
-    if not path.exists() or path.stat().st_size < 1000:
-        raise RuntimeError("Offline Hindi sample voice was not generated.")
-
-async def main():
+def main():
     project = {"title": "क्रेडिट कार्ड का जाल और बजट की सीख", "scenes": SCENES}
-    video, sources = await stickman_engine.render_video(
-        project, "stickman-visual-qa", "short", offline_voice, WORK, OUT
-    )
+    video, sources = __import__("asyncio").run(stickman_engine.render_video(
+        project, "stickman-visual-qa", "short", bot.generate_voice, WORK, OUT,
+        artwork_provider=bot.fetch_scene_artwork, require_ai_artwork=True,
+    ))
     thumbnail = bot.create_thumbnail(video, project["title"], "short", "visual-qa")
     thumbnail_image = Image.open(thumbnail)
     assert thumbnail_image.size == (1280, 720), thumbnail_image.size
@@ -116,4 +103,4 @@ async def main():
     print("VISUAL_QA_WITHIN_SCENE_MOTION=PASS")
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    main()
