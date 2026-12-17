@@ -213,10 +213,13 @@ def composed_duration_seconds(scene_durations, transition_seconds=0.18):
     return sum(durations) - float(transition_seconds) * (len(durations) - 1)
 
 
-def _draw_scene(scene, index, t, duration, width, height):
-    """Render a detailed illustrated scene with a distinct sky, horizon and grounded environment."""
+def _draw_scene(scene, index, t, duration, width, height, include_characters=True):
+    """Render a detailed illustrated scene with optional separately animated characters."""
     from illustrated_scene import render_illustrated_scene
-    return render_illustrated_scene(scene, index, t, duration, width, height, _font)
+    return render_illustrated_scene(
+        scene, index, t, duration, width, height, _font,
+        include_characters=include_characters,
+    )
 
 
 def _artwork_signature(image):
@@ -371,7 +374,9 @@ async def render_video(project, job_id, mode, voice_generator, work_dir, output_
                     raise RuntimeError(
                         "Production visual gate blocked rendering: no scene artwork provider is connected."
                     )
-                artwork = Image.fromarray(_draw_scene(scene, i, 0.2, 1.0, width, height)).convert("RGB")
+                artwork = Image.fromarray(
+                    _draw_scene(scene, i, 0.2, 1.0, width, height, include_characters=False)
+                ).convert("RGB")
                 source = "procedural_2d_stickman"
 
             # Duplicate-image rejection is a production AI-artwork check.
@@ -404,19 +409,9 @@ async def render_video(project, job_id, mode, voice_generator, work_dir, output_
             elapsed_seconds += max(0.0, duration - 0.22)
 
             def frame(t, image=camera_artwork, text=scene["narration"], dur=duration, idx=i, shot=scene):
-                # Procedural artwork already contains its own animated cast. Re-render
-                # that complete scene at the current timestamp; never paint a second
-                # transparent character layer over characters already in the plate.
-                if artwork_provider is None:
-                    live_scene = Image.fromarray(
-                        _draw_scene(shot, idx, t, dur, width, height)
-                    ).convert("RGB")
-                    live_camera = _prepare_camera_artwork(live_scene, width, height)
-                    return _captioned_artwork_frame(
-                        live_camera, text, t, dur, width, height, idx, None
-                    )
-                # AI artwork is environment-only, so it needs the independent
-                # articulated character overlay for genuine per-frame movement.
+                # Both procedural and AI environments are static per shot. The cast is
+                # rendered independently on a transparent layer every frame, allowing
+                # real limb motion without re-rasterizing the full 1080p background.
                 return _captioned_artwork_frame(
                     image, text, t, dur, width, height, idx, shot
                 )
@@ -465,6 +460,10 @@ async def render_video(project, job_id, mode, voice_generator, work_dir, output_
         log.info("Audio QC passed: %s", audio_report)
 
         thumb = scene_images[0].copy()
+        if artwork_provider is None:
+            from illustrated_scene import render_character_overlay
+            overlay = render_character_overlay(scenes[0], 0, 0.5, 1.0, width, height)
+            thumb = Image.alpha_composite(thumb.convert("RGBA"), overlay).convert("RGB")
         thumb = ImageOps.fit(thumb, (1280, 720), method=Image.Resampling.LANCZOS)
         thumb_draw = ImageDraw.Draw(thumb)
         title = str(project.get("title", "Hindi Finance Story"))[:55]
