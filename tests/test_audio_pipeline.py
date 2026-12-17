@@ -8,7 +8,7 @@ from pathlib import Path
 
 from audio_pipeline import (
     audio_quality_check, generate_original_music_bed, mix_video_audio,
-    plan_scene_effect,
+    plan_scene_effect, generate_original_sfx, scene_effect_categories,
 )
 
 class AudioPipelineTests(unittest.TestCase):
@@ -45,6 +45,18 @@ class AudioPipelineTests(unittest.TestCase):
             {"path": "sfx/notification.ogg", "license": "UNVERIFIED"},
         ]}
         self.assertEqual(plan_scene_effect({"narration": "फोन पर मैसेज आया"}, catalog), [])
+
+    def test_original_scene_effects_are_generated_without_external_assets(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = generate_original_sfx("phone", Path(tmp) / "phone.wav")
+            with wave.open(str(path), "rb") as audio:
+                self.assertEqual(audio.getframerate(), 24000)
+                self.assertEqual(audio.getnchannels(), 1)
+                self.assertGreater(audio.getnframes(), 5000)
+            self.assertEqual(
+                scene_effect_categories({"narration": "फोन पर धोखे का संदेश आया"}),
+                ["phone", "warning"],
+            )
 
     def test_scene_planner_respects_zero_effects(self):
         self.assertEqual(plan_scene_effect({"narration": "फोन पर मैसेज"}, {"assets": []}, max_effects=0), [])
