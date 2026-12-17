@@ -88,7 +88,7 @@ def build_audio_catalog(root: Path = AUDIO_ROOT) -> dict:
     (root / "audio_catalog.json").write_text(json.dumps(catalog, ensure_ascii=False, indent=2), "utf-8")
     return catalog
 
-def plan_scene_effect(scene: dict, catalog: dict, max_effects: int = 1) -> list[dict]:
+def plan_scene_effect(scene: dict, catalog: dict, max_effects: int = 2) -> list[dict]:
     """Suggest up to max_effects CC0/licensed scene cues; stable variety by scene text."""
     if max_effects < 0:
         raise ValueError("max_effects must be non-negative")
@@ -118,8 +118,9 @@ def plan_scene_effect(scene: dict, catalog: dict, max_effects: int = 1) -> list[
         selected.append({
             "category": category,
             "path": asset["path"],
-            "offset_seconds": 0.10,
-            "gain": 0.30 if category in {"warning", "success"} else 0.22,
+            # Stagger cues instead of stacking them at narration onset.
+            "offset_seconds": 0.14 + 0.48 * len(selected),
+            "gain": 0.20 if category in {"warning", "success"} else 0.15,
             "selection_basis": "scene_keyword_and_verified_license",
         })
         if len(selected) >= max_effects:
@@ -200,7 +201,12 @@ def mix_video_audio(video_path: Path, output_path: Path, music_path: Path | None
         shutil.copy2(video_path, output_path)
         return output_path
 
-    filters = ["[0:a]aresample=48000,asetpts=PTS-STARTPTS[voice]"]
+    # Light voice cleanup: remove low rumble and gently level Hindi narration.
+    filters = [
+        "[0:a]aresample=48000,highpass=f=75,lowpass=f=14500,"
+        "acompressor=threshold=0.125:ratio=2.2:attack=12:release=180:makeup=1.4,"
+        "asetpts=PTS-STARTPTS[voice]"
+    ]
     mix_labels = ["[voice]"]
     if music_index is not None:
         gain = max(0.0, min(0.35, float(music_gain)))
