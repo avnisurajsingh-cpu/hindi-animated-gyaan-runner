@@ -26,6 +26,20 @@ class AudioPipelineTests(unittest.TestCase):
         self.assertEqual(events[0]["path"], "sfx/notification.ogg")
         self.assertEqual(events[0]["category"], "phone")
 
+    def test_scene_planner_staggers_two_relevant_licensed_effects(self):
+        catalog = {"assets": [
+            {"path": "sfx/notification.ogg", "license": "CC0", "commercial_use": True},
+            {"path": "sfx/error_001.ogg", "license": "CC0", "commercial_use": True},
+        ]}
+        events = plan_scene_effect(
+            {"narration": "फोन पर धोखे का warning message आया", "visual_prompt": "phone scam alert"},
+            catalog,
+        )
+        self.assertEqual(len(events), 2)
+        self.assertEqual({event["category"] for event in events}, {"phone", "warning"})
+        self.assertGreater(events[1]["offset_seconds"], events[0]["offset_seconds"])
+        self.assertLessEqual(max(event["gain"] for event in events), 0.20)
+
     def test_scene_planner_skips_unverified_assets(self):
         catalog = {"assets": [
             {"path": "sfx/notification.ogg", "license": "UNVERIFIED"},
