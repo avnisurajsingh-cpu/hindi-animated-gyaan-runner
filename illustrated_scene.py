@@ -377,11 +377,12 @@ def render_character_overlay(scene, index, t, duration, width, height):
     else:
         prop_x, prop_y = int(width * 0.80), int(height * 0.80)
     prop_size = scale * 0.48
-    # Draw props on their own layer so a tiny rotation/scale pulse reads as a
-    # physical interaction. Keep the motion subtle to avoid distracting from Hindi VO.
-    prop_layer = Image.new("RGBA", (width, height), (0, 0, 0, 0))
-    prop_draw = ImageDraw.Draw(prop_layer)
-    _prop(prop_draw, kind, prop_x, prop_y, prop_size)
+    # Rotate only a compact prop patch, never the full 1080x1920 frame.
+    # This keeps per-frame object animation cheap enough for 30 FPS rendering.
+    extent = max(12, int(prop_size * 1.38))
+    prop_patch = Image.new("RGBA", (extent * 2, extent * 2), (0, 0, 0, 0))
+    prop_draw = ImageDraw.Draw(prop_patch)
+    _prop(prop_draw, kind, extent, extent, prop_size)
     if kind == "phone":
         angle = math.sin(t * 25.0) * 3.2
     elif any(w in narration for w in ("बचत", "पैसा", "रुपये", "coin", "निवेश")):
@@ -389,8 +390,10 @@ def render_character_overlay(scene, index, t, duration, width, height):
     else:
         angle = math.sin(t * 1.7) * 0.8
     if abs(angle) > 0.15:
-        prop_layer = prop_layer.rotate(angle, resample=Image.Resampling.BICUBIC, center=(prop_x, prop_y))
-    layer = Image.alpha_composite(layer, prop_layer)
+        prop_patch = prop_patch.rotate(
+            angle, resample=Image.Resampling.BICUBIC, center=(extent, extent)
+        )
+    layer.alpha_composite(prop_patch, (prop_x - extent, prop_y - extent))
     # Emotion/action accents are timed to narration: warning pulse for risk, sparkle
     # for positive outcomes. They remain behind the character silhouette.
     if pose == "shock":
