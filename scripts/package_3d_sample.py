@@ -9,8 +9,8 @@ ROOT=Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from audio_pipeline import (
-    audio_quality_check, generate_original_music_bed, generate_original_sfx,
-    mix_video_audio, scene_effect_categories,
+    audio_quality_check, build_audio_catalog, generate_original_music_bed, generate_original_sfx,
+    mix_video_audio, plan_scene_effect, scene_effect_categories,
 )
 
 OUT=ROOT/"visual-qa-3d"
@@ -50,6 +50,7 @@ for candidate in music_candidates:
 music_path=licensed_music[0] if licensed_music else generate_original_music_bed(
     OUT/"original-finance-music-bed.wav", duration_seconds=max(16,math.ceil(float(probe(narrated)["format"]["duration"])+2))
 )
+audio_catalog=build_audio_catalog(audio_root)
 scene_specs=[
     {"narration":"कमाई आते ही बचत का हिस्सा अलग रखें।","visual_prompt":"Savings jar coins falling","badge":"पहले बचत करें"},
     {"narration":"ज़रूरी खर्च लिखें और गैर-ज़रूरी खर्च पहचानें।","visual_prompt":"Cash stack budget ledger","badge":"खर्च की योजना"},
@@ -60,21 +61,34 @@ sfx_events=[]
 sfx_index=0
 for scene_index,scene in enumerate(scene_specs):
     scene_start=video_duration*scene_index/len(scene_specs)
-    for category in scene_effect_categories(scene):
-        cue=generate_original_sfx(category,OUT/f"sfx-{scene_index+1:02d}-{category}.wav")
+    categories=scene_effect_categories(scene)
+    licensed_cues=plan_scene_effect(scene,audio_catalog,max_effects=2)
+    licensed_by_category={cue["category"]:cue for cue in licensed_cues}
+    for category in categories:
+        selected=licensed_by_category.get(category)
+        if selected:
+            cue_path=audio_root/selected["path"]
+            cue_offset=float(selected.get("offset_seconds",0.2))
+            source="Kenney CC0"
+        else:
+            cue_path=generate_original_sfx(category,OUT/f"sfx-{scene_index+1:02d}-{category}.wav")
+            cue_offset=0.45+0.38*sfx_index
+            source="original synthesized fallback"
         sfx_events.append({
-            "path":str(cue),"offset_seconds":round(scene_start+0.45+0.38*sfx_index,3),
-            "gain":0.18 if category in {"warning","success"} else 0.16,
-            "category":category,"scene":scene_index+1,
+            "path":str(cue_path),"offset_seconds":round(scene_start+cue_offset,3),
+            "gain":0.20 if category in {"warning","success"} else 0.18,
+            "category":category,"scene":scene_index+1,"source":source,
         })
         sfx_index+=1
-mix_video_audio(narrated,FINAL,music_path=music_path,sfx_events=sfx_events,music_gain=0.24)
+if len(sfx_events)<3:
+    raise SystemExit(f"Sound design incomplete: only {len(sfx_events)} scene SFX events")
+mix_video_audio(narrated,FINAL,music_path=music_path,sfx_events=sfx_events,music_gain=0.34)
 f=probe(FINAL)
 audio_qc=audio_quality_check(FINAL)
 if not audio_qc.get("passed"):
     raise SystemExit("Final soundtrack audio QC failed")
 manifest={
-    "music":{"file":music_path.name,"type":"verified_cc0" if licensed_music else "original_synthesized","continuous":True,"ducked_under_voice":True,"gain":0.24},
+    "music":{"file":music_path.name,"type":"verified_cc0" if licensed_music else "original_synthesized","continuous":True,"ducked_under_voice":True,"gain":0.34},
     "sound_effects":sfx_events,
     "voice":"Hindi TTS narration",
     "mix":{"sample_rate":audio_qc["sample_rate"],"channels":audio_qc["channels"],"mean_volume_db":audio_qc["mean_volume_db"],"peak_volume_db":audio_qc["peak_volume_db"]},
