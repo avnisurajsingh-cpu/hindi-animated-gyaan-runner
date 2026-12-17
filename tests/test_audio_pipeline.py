@@ -75,6 +75,7 @@ class AudioPipelineTests(unittest.TestCase):
             report = audio_quality_check(output)
             self.assertTrue(report["passed"])
             self.assertEqual(report["sample_rate"], 48000)
+            self.assertLessEqual(float(report["peak_volume_db"]), -3.0)
 
 if __name__ == "__main__":
     unittest.main()
