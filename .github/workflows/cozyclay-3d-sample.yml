@@ -4,6 +4,7 @@ on:
     paths:
       - "scripts/cozyclay_3d_export.mjs"
       - "scripts/package_3d_sample.py"
+      - "scripts/production_workflow.py"
       - ".github/workflows/cozyclay-3d-sample.yml"
   workflow_dispatch:
 permissions:
