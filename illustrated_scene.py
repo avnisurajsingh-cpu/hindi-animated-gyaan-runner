@@ -345,23 +345,71 @@ def render_character_overlay(scene, index, t, duration, width, height):
     # Fixed wardrobe, proportions and screen placement maintain character identity.
     scale = min(width, height) * 0.245
     ground = int(height * 0.875)
-    lead_x = int(width * (0.35 if index % 2 == 0 else 0.39))
-    companion_x = int(width * (0.76 if index % 2 == 0 else 0.72))
+    # Walk cycles translate the whole character slightly; other actions use a
+    # restrained breathing/bounce so the cast never reads as a static sticker.
+    stride = math.sin(t * 5.8 + index * 0.7)
+    if pose == "walk":
+        lead_x += int(stride * scale * 0.12)
+    else:
+        lead_x += int(math.sin(t * 1.8 + index) * scale * 0.012)
+    companion_x += int(math.sin(t * 1.5 + 1.2) * scale * 0.012)
     lead_head = _cartoon_person(
         draw, lead_x, ground, scale, t, pose,
         ((65, 104, 133), (49, 62, 72), (45, 43, 40)), 1
     )
+    companion_pose = "think" if any(w in narration for w in ("सोच", "योजना", "समझ")) else "explain"
     _cartoon_person(
-        draw, companion_x, ground, scale * 0.82, t + 0.6, "talk",
+        draw, companion_x, ground, scale * 0.82, t + 0.6, companion_pose,
         ((130, 143, 91), (86, 80, 65), (45, 43, 40)), -1
     )
 
     if kind == "phone":
         prop_x = int(lead_x + scale * 0.25)
         prop_y = int(lead_head[1] + scale * 0.22)
+        # Incoming alerts create a brief, readable vibration rather than a static phone.
+        prop_x += int(math.sin(t * 25.0) * scale * 0.025)
+        prop_y += int(abs(math.sin(t * 12.5)) * scale * 0.018)
     elif kind in ("home", "office", "desk", "bank", "shop", "card"):
         prop_x, prop_y = int(width * 0.73), int(height * 0.59)
+        prop_y += int(math.sin(t * 2.8 + index) * scale * 0.018)
     else:
         prop_x, prop_y = int(width * 0.80), int(height * 0.80)
-    _prop(draw, kind, prop_x, prop_y, scale * 0.48)
+    prop_size = scale * 0.48
+    # Draw props on their own layer so a tiny rotation/scale pulse reads as a
+    # physical interaction. Keep the motion subtle to avoid distracting from Hindi VO.
+    prop_layer = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+    prop_draw = ImageDraw.Draw(prop_layer)
+    _prop(prop_draw, kind, prop_x, prop_y, prop_size)
+    if kind == "phone":
+        angle = math.sin(t * 25.0) * 3.2
+    elif any(w in narration for w in ("बचत", "पैसा", "रुपये", "coin", "निवेश")):
+        angle = math.sin(t * 2.6) * 1.4
+    else:
+        angle = math.sin(t * 1.7) * 0.8
+    if abs(angle) > 0.15:
+        prop_layer = prop_layer.rotate(angle, resample=Image.Resampling.BICUBIC, center=(prop_x, prop_y))
+    layer = Image.alpha_composite(layer, prop_layer)
+    # Emotion/action accents are timed to narration: warning pulse for risk, sparkle
+    # for positive outcomes. They remain behind the character silhouette.
+    if pose == "shock":
+        pulse = (math.sin(t * 8.0) + 1.0) * 0.5
+        radius = int(scale * (0.30 + pulse * 0.07))
+        accent = ImageDraw.Draw(layer)
+        cx, cy = int(lead_head[0]), int(lead_head[1] - scale * 0.34)
+        accent.arc((cx-radius, cy-radius, cx+radius, cy+radius),
+                   205, 335, fill=(231, 91, 72, 190), width=max(2, int(scale*.018)))
+        for side in (-1, 1):
+            sx = cx + side * int(scale * 0.34)
+            accent.line((sx, cy-int(scale*.08), sx+side*int(scale*.035),
+                         cy-int(scale*.15)), fill=(231, 91, 72, 210),
+                        width=max(2, int(scale*.014)))
+    elif pose == "celebrate":
+        pulse = (math.sin(t * 7.0) + 1.0) * 0.5
+        accent = ImageDraw.Draw(layer)
+        cx, cy = int(lead_head[0]), int(lead_head[1] - scale * 0.36)
+        for side in (-1, 1):
+            sx = cx + side * int(scale * (0.34 + pulse * 0.05))
+            accent.line((sx, cy-int(scale*.05), sx+side*int(scale*.07),
+                         cy-int(scale*(.16+pulse*.04))), fill=(230, 181, 65, 220),
+                        width=max(2, int(scale*.018)))
     return layer
