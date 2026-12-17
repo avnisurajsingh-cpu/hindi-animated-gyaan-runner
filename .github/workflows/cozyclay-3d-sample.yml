@@ -41,7 +41,8 @@ jobs:
         run: |
           mkdir -p visual-qa-3d
           cd /tmp/cozyclay
-          OUTPUT_DIR="$GITHUB_WORKSPACE/visual-qa-3d" node "$GITHUB_WORKSPACE/scripts/cozyclay_3d_export.mjs"
+          cp "$GITHUB_WORKSPACE/scripts/cozyclay_3d_export.mjs" ./cozyclay_3d_export.mjs
+          OUTPUT_DIR="$GITHUB_WORKSPACE/visual-qa-3d" node ./cozyclay_3d_export.mjs
       - name: Add Hindi narration and verify final MP4
         run: python scripts/package_3d_sample.py
       - name: Upload 3D video and scene evidence
