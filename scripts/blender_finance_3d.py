@@ -27,7 +27,8 @@ def mat(name,color,metal=0.0,rough=0.35,alpha=1.0):
     bs.inputs["Metallic"].default_value=metal; bs.inputs["Roughness"].default_value=rough
     if alpha<1:
         bs.inputs["Alpha"].default_value=alpha
-        m.surface_render_method="DITHERED"
+        if hasattr(m,"surface_render_method"): m.surface_render_method="DITHERED"
+        elif hasattr(m,"blend_method"): m.blend_method="BLEND"
     return m
 gold=mat("Brushed gold",GOLD,0.78,0.23)
 green=mat("Growth green",GREEN,0.28,0.26)
@@ -60,6 +61,7 @@ def text_obj(body,loc,size,material):
     o.data.extrude=0.008; o.data.bevel_depth=0.002; o.data.materials.append(material)
     return o
 def animate(o,frame,loc=None,rot=None,scale=None):
+    bpy.context.scene.frame_set(frame)
     if loc is not None: o.location=loc; o.keyframe_insert(data_path="location",frame=frame)
     if rot is not None: o.rotation_euler=rot; o.keyframe_insert(data_path="rotation_euler",frame=frame)
     if scale is not None: o.scale=scale; o.keyframe_insert(data_path="scale",frame=frame)
@@ -79,7 +81,7 @@ def lighting():
     fill.data.energy=650; fill.data.size=4
 def world_and_floor():
     scene=bpy.context.scene
-    scene.render.engine="BLENDER_EEVEE_NEXT" if hasattr(bpy.types,"SceneEEVEE") else "BLENDER_EEVEE"
+    scene.render.engine="BLENDER_EEVEE"
     scene.world.color=(0.025,0.025,0.025)
     cube("Seamless studio floor",(0,0,-0.22),(18,14,0.4),navy,0.18)
     lighting()
