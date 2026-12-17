@@ -283,12 +283,19 @@ def _captioned_artwork_frame(enlarged, narration, t, duration, width, height, sc
             font_size -= 2
             font = _font(font_size, True, caption)
             lines = _caption_lines(draw, caption, font, max_text_width, stroke)
-        if len(lines) > 2:
-            # A long unbreakable token is scaled down rather than clipped.
-            font_size = 30
+        while (len(lines) > 2 or any(
+            (draw.textbbox((0, 0), line, font=font, stroke_width=stroke)[2]
+             - draw.textbbox((0, 0), line, font=font, stroke_width=stroke)[0]) > max_text_width
+            for line in lines
+        )) and font_size > 24:
+            font_size -= 2
             font = _font(font_size, True, caption)
             lines = _caption_lines(draw, caption, font, max_text_width, stroke)
+        if len(lines) > 2:
+            raise ValueError("Hindi caption cannot fit into the two-line safe-area layout")
         line_boxes = [draw.textbbox((0, 0), line, font=font, stroke_width=stroke) for line in lines]
+        if any((box[2] - box[0]) > max_text_width for box in line_boxes):
+            raise ValueError("Hindi caption contains a token wider than the safe-area panel")
         line_heights = [max(1, box[3] - box[1]) for box in line_boxes]
         line_widths = [max(1, box[2] - box[0]) for box in line_boxes]
         gap = max(4, int(font_size * 0.12))
