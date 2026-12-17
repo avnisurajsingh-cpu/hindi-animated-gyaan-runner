@@ -111,29 +111,6 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-      # This delivery step uses repository-level Actions secrets in THIS runner repository.
-      - name: Send stickman visual QA sample to Telegram
-        env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: |
-          set -euo pipefail
-          if [ -z "${TELEGRAM_BOT_TOKEN}" ] || [ -z "${TELEGRAM_CHAT_ID}" ]; then
-            echo "::warning::Telegram sample not sent: TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID is missing from GitHub Actions secrets."
-            exit 0
-          fi
-          VIDEO="$(find visual-qa -maxdepth 1 -type f -name '*.mp4' -print -quit)"
-          test -n "$VIDEO"
-          test -s "$VIDEO"
-          curl --fail --silent --show-error \
-            --retry 2 --retry-delay 3 \
-            -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendVideo" \
-            -F "chat_id=${TELEGRAM_CHAT_ID}" \
-            -F "video=@${VIDEO};type=video/mp4" \
-            -F "supports_streaming=true" \
-            -F "caption=HINDI ANIMATED GYAAN V2 — Stickman QA sample | Automated render and audio QC passed. Review visual quality. YouTube upload is OFF."
-          echo "Telegram sample delivery: API accepted the video."
-
       - name: Render one-second MoviePy compatibility sample
         run: |
           python - <<'PY'
@@ -160,3 +137,26 @@ jobs:
           assert output.exists() and output.stat().st_size > 1000
           print("MoviePy resize + H.264 render + FFmpeg decode: OK")
           PY
+
+      # This delivery step uses repository-level Actions secrets in THIS runner repository.
+      - name: Send stickman visual QA sample to Telegram
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          set -euo pipefail
+          if [ -z "${TELEGRAM_BOT_TOKEN}" ] || [ -z "${TELEGRAM_CHAT_ID}" ]; then
+            echo "::error::Telegram delivery is mandatory. Add TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID under repository Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+          VIDEO="$(find visual-qa -maxdepth 1 -type f -name '*.mp4' -print -quit)"
+          test -n "$VIDEO"
+          test -s "$VIDEO"
+          curl --fail --silent --show-error \
+            --retry 2 --retry-delay 3 \
+            -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendVideo" \
+            -F "chat_id=${TELEGRAM_CHAT_ID}" \
+            -F "video=@${VIDEO};type=video/mp4" \
+            -F "supports_streaming=true" \
+            -F "caption=HINDI ANIMATED GYAAN V2 — Stickman QA sample | Automated render and audio QC passed. Review visual quality. YouTube upload is OFF."
+          echo "Telegram sample delivery: API accepted the video."
