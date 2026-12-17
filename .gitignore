@@ -1,0 +1,46 @@
+# Secrets and local credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+token.json
+client_secret*.json
+keys.json
+secrets.json
+secrets/
+credentials/
+sessions/
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+# Runtime output and logs
+output/
+logs/
+visual-qa/
+visual-qa-work/
+artifacts/
+*.mp4
+*.mov
+*.mkv
+*.mp3
+*.wav
+*.ogg
+*.log
+# Local/private state
+data/topic_history.json
+data/analytics_history.json
+config/local*
+# OS/editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
