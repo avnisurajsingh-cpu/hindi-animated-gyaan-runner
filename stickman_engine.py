@@ -14,7 +14,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 from moviepy.editor import AudioFileClip, VideoClip, concatenate_videoclips
-from audio_pipeline import (AUDIO_ROOT, MUSIC_ROOT, SFX_ROOT, build_audio_catalog, mix_video_audio, plan_scene_effect, generate_original_music_bed, audio_quality_check)
+from audio_pipeline import (AUDIO_ROOT, MUSIC_ROOT, SFX_ROOT, build_audio_catalog, mix_video_audio, plan_scene_effect, generate_original_music_bed, audio_quality_check, scene_effect_categories, generate_original_sfx)
 
 log = logging.getLogger(__name__)
 
@@ -403,7 +403,26 @@ async def render_video(project, job_id, mode, voice_generator, work_dir, output_
             audio = AudioFileClip(str(audio_path))
             audios.append(audio)
             duration = max(0.8, audio.duration)
-            for event in plan_scene_effect(scene, audio_catalog):
+            scene_events = plan_scene_effect(scene, audio_catalog, max_effects=2)
+            covered = {event["category"] for event in scene_events}
+            # A missing CC0 asset must not silently remove sound design. Fill up
+            # to two scene-relevant cues with locally synthesized original effects.
+            for category in scene_effect_categories(scene):
+                if len(scene_events) >= 2:
+                    break
+                if category in covered:
+                    continue
+                cue_path = job_dir / f"scene_{i:02d}_{category}_sfx.wav"
+                generate_original_sfx(category, cue_path)
+                scene_events.append({
+                    "category": category,
+                    "path": str(cue_path),
+                    "offset_seconds": 0.14 + 0.48 * len(scene_events),
+                    "gain": 0.12,
+                    "selection_basis": "original_local_synthesis",
+                })
+                covered.add(category)
+            for event in scene_events:
                 event["offset_seconds"] += elapsed_seconds
                 sfx_events.append(event)
             elapsed_seconds += max(0.0, duration - 0.22)
