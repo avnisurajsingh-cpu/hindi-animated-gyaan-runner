@@ -91,7 +91,13 @@ def world_and_floor():
     lighting()
 def scene_common(frame_start):
     s=bpy.context.scene; s.frame_start=1; s.frame_end=SHOT_SECONDS*FPS
-    s.render.resolution_x=W; s.render.resolution_y=H; s.render.resolution_percentage=100
+    s.render.resolution_x=W; s.render.resolution_y=H; s.render.resolution_percentage=50
+    # GitHub-hosted CPU runners use software EGL; cap EEVEE temporal samples to keep renders tractable.
+    eevee=getattr(s,"eevee",None)
+    if eevee is not None:
+        if hasattr(eevee,"taa_render_samples"): eevee.taa_render_samples=4
+        if hasattr(eevee,"taa_samples"): eevee.taa_samples=4
+        if hasattr(eevee,"use_raytracing"): eevee.use_raytracing=False
     s.render.fps=FPS; s.render.image_settings.file_format="PNG"
     s.render.image_settings.color_mode="RGBA"
     s.view_settings.view_transform="AgX"
@@ -165,7 +171,7 @@ def main():
         bpy.ops.render.render(write_still=True)
     silent=OUT/"cozyclay-finance-3d-silent.mp4"
     subprocess.run(["ffmpeg","-y","-framerate",str(FPS),"-i",str(FRAMES/"frame_%04d.png"),
-      "-c:v","libx264","-preset","veryfast","-crf","17","-pix_fmt","yuv420p","-r",str(FPS),str(silent)],check=True)
+      "-vf","scale=1920:1080:flags=lanczos","-c:v","libx264","-preset","veryfast","-crf","17","-pix_fmt","yuv420p","-r",str(FPS),str(silent)],check=True)
     # Contact sheet for human QA; this is evidence, not an automated visual-quality claim.
     subprocess.run(["ffmpeg","-y","-i",str(OUT/"blender-shot-1.png"),"-i",str(OUT/"blender-shot-2.png"),
       "-i",str(OUT/"blender-shot-3.png"),"-filter_complex","[0:v]scale=640:360[a];[1:v]scale=640:360[b];[2:v]scale=640:360[c];[a][b][c]hstack=inputs=3[out]",
