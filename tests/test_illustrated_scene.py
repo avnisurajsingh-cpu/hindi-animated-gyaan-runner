@@ -62,6 +62,22 @@ class IllustratedSceneTests(unittest.TestCase):
                 # Nontrivial pixel change proves body/limb pose changes, not camera-only motion.
                 self.assertGreater(int(np.abs(a.astype(np.int16)-b.astype(np.int16)).sum()), 1500)
 
+    def test_character_torso_is_line_based_not_filled_puppet_body(self):
+        frame = np.asarray(render_character_overlay(
+            {"narration": "रवि अपने दोस्त से बात कर रहा है", "visual_prompt": "home"},
+            0, 0.31, 2.0, 360, 640
+        ).convert("RGB"))
+        # Lead character uses a narrow continuous shirt-coloured torso stroke.
+        # A broad filled torso would occupy a much larger fraction of this region.
+        x = int(360 * 0.35)
+        ground = int(640 * 0.875)
+        scale = min(360, 640) * 0.245
+        x1, x2 = max(0, x-10), min(360, x+11)
+        y1, y2 = int(ground-scale*1.30), int(ground-scale*0.67)
+        region = frame[y1:y2, x1:x2]
+        shirt_pixels = np.all(region == np.array((65, 104, 133)), axis=2)
+        self.assertLess(float(shirt_pixels.mean()), 0.45)
+
     def test_frame_has_hand_drawn_palette_and_ground_contact(self):
         frame = render_illustrated_scene(
             {"narration": "मोबाइल पर धोखे वाला मैसेज आया", "visual_prompt": "phone scam", "badge": "SCAM ALERT"},
