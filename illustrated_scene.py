@@ -153,8 +153,17 @@ def _cartoon_person(d, x, ground, scale, t, pose, palette, facing=1):
           185, 350, fill=ink, width=max(2, int(s*.025)))
     eye_y = head_y - s*.012
     eye_r = max(2, int(s*.014))
-    for ex in (cx-s*.075, cx+s*.075):
-        d.ellipse((ex-eye_r, eye_y-eye_r, ex+eye_r, eye_y+eye_r), fill=ink)
+    if pose == "shock":
+        eye_r = max(3, int(s*.027))
+        for ex in (cx-s*.075, cx+s*.075):
+            d.ellipse((ex-eye_r, eye_y-eye_r, ex+eye_r, eye_y+eye_r), fill=ink)
+        d.arc((cx-s*.055, head_y+s*.035, cx+s*.055, head_y+s*.19),
+              0, 360, fill=ink, width=max(2, int(s*.018)))
+        d.line((cx-s*.12, head_y-s*.10, cx-s*.045, head_y-s*.14), fill=ink, width=max(2, int(s*.018)))
+        d.line((cx+s*.12, head_y-s*.10, cx+s*.045, head_y-s*.14), fill=ink, width=max(2, int(s*.018)))
+    else:
+        for ex in (cx-s*.075, cx+s*.075):
+            d.ellipse((ex-eye_r, eye_y-eye_r, ex+eye_r, eye_y+eye_r), fill=ink)
     if pose == "celebrate":
         d.arc((cx-s*.09, head_y+s*.025, cx+s*.09, head_y+s*.16), 5, 175,
               fill=ink, width=max(2, int(s*.018)))
@@ -188,9 +197,21 @@ def _cartoon_person(d, x, ground, scale, t, pose, palette, facing=1):
             elbow = (cx+facing*s*.30, shoulder_y+s*.30)
             hand = (cx+facing*s*.13, head_y+s*.10+math.sin(phase)*s*.012)
         elif pose == "celebrate":
-            pulse = math.sin(phase*.5)*s*.025
+            pulse = math.sin(phase*.5)*s*.045
             elbow = (cx+side*s*.30, shoulder_y-s*.20+pulse)
             hand = (cx+side*s*.43, shoulder_y-s*.48+pulse)
+        elif pose == "point" and side == facing:
+            reach = .5 + .035*math.sin(phase*1.4)
+            elbow = (cx+facing*s*.34, shoulder_y-s*.04)
+            hand = (cx+facing*s*reach, shoulder_y-s*.18)
+        elif pose == "shock":
+            recoil = math.sin(phase*1.6)*s*.035
+            elbow = (cx+side*s*.34, shoulder_y+s*.12+recoil)
+            hand = (cx+side*s*.48, shoulder_y-s*.13+recoil)
+        elif pose == "explain":
+            beat = math.sin(phase*1.15 + (0 if side < 0 else math.pi))
+            elbow = (cx+side*s*(.30+.035*beat), shoulder_y+s*(.20-.08*max(0,beat)))
+            hand = (cx+side*s*(.48+.10*max(0,beat)), shoulder_y+s*(.28-.18*max(0,beat)))
         else:
             gesture = math.sin(phase * .85 + (0 if side < 0 else math.pi))
             emphasis = max(0.0, gesture)
@@ -259,11 +280,13 @@ def render_illustrated_scene(scene, index, t, duration, width, height, font_fn, 
     lead_x=int(width*(.40 if index%2==0 else .35))
     companion_x=int(width*(.72 if index%2==0 else .76))
     narration=str(scene.get("narration","")).lower()
-    if any(w in narration for w in ("सोच","योजना","समझ","plan","कैसे")): pose="think"
+    if any(w in narration for w in ("धोखा","फंस","नुकसान","गलती","scam","fraud","खतरा")): pose="shock"
+    elif any(w in narration for w in ("सोच","योजना","समझ","plan","कैसे")): pose="think"
     elif kind=="phone": pose="phone"
     elif any(w in narration for w in ("चल","रास्ता","आगे","बढ़")): pose="walk"
+    elif any(w in narration for w in ("देखो","ध्यान","याद","मान लो","उदाहरण","इसलिए")): pose="point"
     elif any(w in narration for w in ("सफल","बचत","फायदा","जीत","हल")): pose="celebrate"
-    else: pose="talk"
+    else: pose="explain"
     if include_characters:
         lead_head = _cartoon_person(d,lead_x,base,scale,t,pose,((65,104,133),(49,62,72),(45,43,40)))
         _cartoon_person(d,companion_x,base,scale*.84,t+.6,"talk",((130,143,91),(86,80,65),(45,43,40)),-1)
@@ -304,16 +327,20 @@ def render_character_overlay(scene, index, t, duration, width, height):
     kind = _scene_kind(scene)
     narration = str(scene.get("narration", "")).lower()
 
-    if any(word in narration for word in ("सोच", "योजना", "समझ", "plan", "कैसे")):
+    if any(word in narration for word in ("धोखा", "फंस", "नुकसान", "गलती", "scam", "fraud", "खतरा")):
+        pose = "shock"
+    elif any(word in narration for word in ("सोच", "योजना", "समझ", "plan", "कैसे")):
         pose = "think"
     elif kind == "phone":
         pose = "phone"
     elif any(word in narration for word in ("चल", "रास्ता", "आगे", "बढ़")):
         pose = "walk"
+    elif any(word in narration for word in ("देखो", "ध्यान", "याद", "मान लो", "उदाहरण", "इसलिए")):
+        pose = "point"
     elif any(word in narration for word in ("सफल", "बचत", "फायदा", "जीत", "हल")):
         pose = "celebrate"
     else:
-        pose = "talk"
+        pose = "explain"
 
     # Fixed wardrobe, proportions and screen placement maintain character identity.
     scale = min(width, height) * 0.245
