@@ -12,7 +12,7 @@ if FRAMES.exists():
     import shutil; shutil.rmtree(FRAMES)
 FRAMES.mkdir(parents=True)
 W,H,FPS,RENDER_FPS=720,1280,30,15
-DURATION=20
+DURATION=31
 def mat(n,c,metal=0,rough=.55):
     m=bpy.data.materials.new(n); m.diffuse_color=(*c,1); m.use_nodes=True
     p=m.node_tree.nodes.get("Principled BSDF"); p.inputs["Base Color"].default_value=(*c,1)
@@ -84,14 +84,14 @@ def main():
     cube("sky backdrop",(0,11,8),(30,.3,18),sky,.02)
     for i in range(9):
         wave=cube("white sea foam",( -10+i*2.5,1.0+math.sin(i)*.5,-.04),(1.3,.11,.035),white,.04)
-        animate(wave,1,loc=wave.location.copy()); animate(wave,300,loc=(wave.location.x+.9,wave.location.y,-.04))
+        animate(wave,1,loc=wave.location.copy()); animate(wave,465,loc=(wave.location.x+.9,wave.location.y,-.04))
     # fishing man seated on a low beach stool, foreground left
     torso,head,arm1,arm2=person("fisherman",-2.0,-1.5,0,False)
     cube("small beach stool",(-2,-1.5,.42),(.72,.62,.18),rubber,.08)
     rod=cyl("fishing rod",(-1.55,-1.55,1.22),(1.1,-1.3,3.15),.035,rodmat)
     line=cyl("fishing line",(1.1,-1.3,3.15),(1.25,-1.2,.15),.008,white)
     bob=uv("red fishing bobber",(1.25,-1.2,.1),(.10,.10,.16),red)
-    animate(bob,1,loc=(1.25,-1.2,.12)); animate(bob,300,loc=(1.25,-1.2,.35))
+    animate(bob,1,loc=(1.25,-1.2,.12)); animate(bob,465,loc=(1.25,-1.2,.35))
     # Black luxury car in middle distance, three-quarter view
     cube("car lower body",(1.3,1.0,.62),(3.6,1.55,.72),black,.22)
     cube("car cabin",(1.35,1.03,1.18),(1.95,1.35,.78),black,.24)
@@ -104,8 +104,8 @@ def main():
     visitor=person("suited visitor",3.0,-1.0,0,True)
     for idx,obj in enumerate(visitor[2:]):
         animate(obj,1,rot=obj.rotation_euler.copy())
-        animate(obj,150,rot=(obj.rotation_euler.x,obj.rotation_euler.y, obj.rotation_euler.z+(.42 if idx==0 else -.42)))
-        animate(obj,300,rot=obj.rotation_euler.copy())
+        animate(obj,232,rot=(obj.rotation_euler.x,obj.rotation_euler.y, obj.rotation_euler.z+(.42 if idx==0 else -.42)))
+        animate(obj,465,rot=obj.rotation_euler.copy())
     # Camera: vertical social-video composition, full cast and car
     bpy.ops.object.camera_add(location=(0,-13,6.2)); cam=bpy.context.object
     cam.rotation_euler=(Vector((0,0,1.35))-cam.location).to_track_quat("-Z","Y").to_euler()
@@ -113,18 +113,30 @@ def main():
     bpy.ops.object.light_add(type="AREA",location=(-4,-6,9)); key=bpy.context.object; key.data.energy=1700; key.data.shape="DISK"; key.data.size=7
     bpy.ops.object.light_add(type="AREA",location=(5,2,6)); fill=bpy.context.object; fill.data.energy=900; fill.data.size=6
     # Timed bold keyword cards, with no generated gibberish
-    labels=[("WAIT...",1,74),("WHAT?!",75,150),("BRO!",151,225),("NO WAY!",226,300)]
+    labels=[("FISHING TIME",1,105),("HEY, BRO!",106,210),("HIGH TIDE?!",211,330),("SAVE THE CAR!",331,465)]
     for word,start,end in labels:
         t=text3d(word,(0,-3.4,3.35),.72,white)
         animate(t,start,loc=(0,-3.4,3.35)); animate(t,end,loc=(0,-3.4,3.35))
         # hide outside its active beat
         sc.frame_set(1); t.hide_render=(start!=1); t.keyframe_insert(data_path="hide_render",frame=1)
         sc.frame_set(start); t.hide_render=False; t.keyframe_insert(data_path="hide_render",frame=start)
-        sc.frame_set(min(300,end+1)); t.hide_render=True; t.keyframe_insert(data_path="hide_render",frame=min(300,end+1))
+        sc.frame_set(min(465,end+1)); t.hide_render=True; t.keyframe_insert(data_path="hide_render",frame=min(300,end+1))
     # Reaction beat: suited visitor throws both hands outward, fisherman turns toward him
     for obj in [visitor[2],visitor[3]]:
-        animate(obj,210,rot=(obj.rotation_euler.x,obj.rotation_euler.y,obj.rotation_euler.z))
+        animate(obj,326,rot=(obj.rotation_euler.x,obj.rotation_euler.y,obj.rotation_euler.z))
         animate(obj,300,rot=(obj.rotation_euler.x,obj.rotation_euler.y,obj.rotation_euler.z+1.05))
+    # Car arrives from the right; camera subtly reframes for the story beats.
+    car_objects=[o for o in bpy.data.objects if o.name.startswith(("car lower body","car cabin","alloy hub"))]
+    for obj in car_objects:
+        original=obj.location.copy()
+        animate(obj,1,loc=original+Vector((4.2,0,0)))
+        animate(obj,105,loc=original)
+        animate(obj,465,loc=original)
+    cam_start=cam.location.copy()
+    animate(cam,1,loc=cam_start+Vector((-.4,0,0)))
+    animate(cam,210,loc=cam_start)
+    animate(cam,330,loc=cam_start+Vector((.35,0,-.15)))
+    animate(cam,465,loc=cam_start)
     sc.render.filepath=str(FRAMES/"f_%04d.png")
     for f in range(1,DURATION*RENDER_FPS+1):
         sc.frame_set(1+(f-1)*2); sc.render.filepath=str(FRAMES/f"f_{f:04d}.png")
@@ -133,5 +145,5 @@ def main():
     subprocess.run(["ffmpeg","-y","-framerate",str(RENDER_FPS),"-i",str(FRAMES/"f_%04d.png"),
       "-vf",f"minterpolate=fps={FPS}:mi_mode=mci:mc_mode=aobmc:me_mode=bidir,scale=1080:1920:flags=lanczos",
       "-c:v","libx264","-preset","veryfast","-crf","19","-pix_fmt","yuv420p","-r",str(FPS),str(silent)],check=True)
-    print("REFERENCE_3D_RENDER=PASS; duration=20; resolution=1080x1920; fps=30")
+    print("REFERENCE_3D_RENDER=PASS; duration=31; resolution=1080x1920; fps=30")
 if __name__=="__main__": main()
