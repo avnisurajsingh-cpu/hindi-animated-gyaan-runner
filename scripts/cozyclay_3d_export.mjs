@@ -60,7 +60,7 @@ try {
     localStorage.setItem("cozyclay.shell.agent-pane.v1","folded");
     localStorage.setItem("cozyclay.scenes.v5",JSON.stringify(doc));
   },{doc:scene});
-  await page.goto(URL,{waitUntil:"networkidle",timeout:120000});
+  await page.goto(URL,{waitUntil:"domcontentloaded",timeout:120000});
   await page.waitForFunction("!!window.__cozyclay?.exportShotVideo",{timeout:90000});
   await page.waitForTimeout(2500);
   await mkdir(OUT,{recursive:true});
