@@ -1,6 +1,6 @@
 import { chromium } from "playwright";
 import { spawn } from "node:child_process";
-import { mkdir } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import { setTimeout as delay } from "node:timers/promises";
 
 const OUT = process.env.OUTPUT_DIR || "../visual-qa-3d";
@@ -65,14 +65,17 @@ try {
   await page.waitForTimeout(2500);
   await mkdir(OUT,{recursive:true});
   await page.screenshot({path:OUT+"/cozyclay-3d-scene.png",fullPage:false});
-  const downloadPromise=page.waitForEvent("download",{timeout:180000});
-  const exportInfo=await page.evaluate(async()=>{
-    const result=await window.__cozyclay.exportShotVideo();
-    return {frameCount:result?.frameCount,blobSize:result?.blobSize??result?.blob?.size??null,mimeType:result?.mimeType??null};
+  const exported=await page.evaluate(async()=>{
+    const result=await window.__cozyclay.exportShotVideo({download:false});
+    if(!result?.blob) throw new Error("CozyClay export returned no MP4 Blob");
+    const bytes=new Uint8Array(await result.blob.arrayBuffer());
+    let binary="";
+    for(let i=0;i<bytes.length;i+=0x8000) binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));
+    return {frameCount:result.frameCount,blobSize:result.blob.size,mimeType:result.blob.type,base64:btoa(binary)};
   });
-  const download=await downloadPromise;
+  const exportInfo={frameCount:exported.frameCount,blobSize:exported.blobSize,mimeType:exported.mimeType};
   const path=OUT+"/cozyclay-finance-3d-silent.mp4";
-  await download.saveAs(path);
+  await writeFile(path,Buffer.from(exported.base64,"base64"));
   if(exportInfo.frameCount!==360) throw new Error("Unexpected 3D export frame count: "+JSON.stringify(exportInfo));
   if(errors.length) throw new Error("Browser errors: "+errors.join(" | "));
   console.log("COZYCLAY_3D_EXPORT="+JSON.stringify({...exportInfo,path}));
