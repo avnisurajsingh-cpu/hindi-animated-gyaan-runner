@@ -533,7 +533,7 @@ async def generate_voice(text, path):
     if not _EDGE_TTS_BLOCKED:
         for attempt in range(3):
             try:
-                communicator = edge_tts.Communicate(text, VOICE, rate="0%")
+                communicator = edge_tts.Communicate(text, VOICE, rate="+0%")
                 await communicator.save(str(path))
                 if path.exists() and path.stat().st_size > 1024:
                     log.info("Voice generated with Edge TTS.")
