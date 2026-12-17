@@ -1,0 +1,104 @@
+"""Render a real, deterministic stickman sample for visual QA in CI."""
+import asyncio
+import shutil
+import subprocess
+from pathlib import Path
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from PIL import Image, ImageDraw
+import numpy as np
+from moviepy.editor import VideoFileClip
+import stickman_engine
+import bot
+
+OUT = ROOT / "visual-qa"
+WORK = ROOT / "visual-qa-work"
+OUT.mkdir(exist_ok=True)
+WORK.mkdir(exist_ok=True)
+
+SCENES = [
+    {"narration": "राहुल की तनख्वाह आते ही आधी रकम खर्च हो जाती थी।", "visual_prompt": "salary wallet spending", "badge": "SALARY DAY"},
+    {"narration": "एक दिन मोबाइल पर बड़ा कैशबैक ऑफर चमका।", "visual_prompt": "phone cashback offer", "badge": "TEMPTATION"},
+    {"narration": "उसने बिना सोचे क्रेडिट कार्ड से खरीदारी कर ली।", "visual_prompt": "credit card shopping", "badge": "CARD TRAP"},
+    {"narration": "बिल आया तो ब्याज और फीस ने बजट बिगाड़ दिया।", "visual_prompt": "credit card bill bank", "badge": "THE BILL"},
+    {"narration": "राहुल ने खर्च लिखे और जरूरी चीजें अलग कीं।", "visual_prompt": "budget notebook coins", "badge": "THE PLAN"},
+    {"narration": "अगले महीने उसने पूरा बिल समय पर चुका दिया।", "visual_prompt": "paid bill savings", "badge": "SMART MOVE"},
+]
+
+async def offline_voice(text, path):
+    path = Path(path)
+    wav = path.with_suffix(".wav")
+    subprocess.run(["espeak-ng", "-v", "hi", "-s", "145", "-w", str(wav), text],
+                   check=True, capture_output=True)
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(wav),
+                    "-af", "apad=whole_dur=7.0", "-t", "7.0",
+                    "-codec:a", "libmp3lame", "-q:a", "5", str(path)],
+                   check=True, capture_output=True)
+    wav.unlink(missing_ok=True)
+    if not path.exists() or path.stat().st_size < 1000:
+        raise RuntimeError("Offline Hindi sample voice was not generated.")
+
+async def main():
+    project = {"title": "क्रेडिट कार्ड का जाल और बजट की सीख", "scenes": SCENES}
+    video, sources = await stickman_engine.render_video(
+        project, "stickman-visual-qa", "short", offline_voice, WORK, OUT
+    )
+    thumbnail = bot.create_thumbnail(video, project["title"], "short", "visual-qa")
+    thumbnail_image = Image.open(thumbnail)
+    assert thumbnail_image.size == (1280, 720), thumbnail_image.size
+    print(f"VISUAL_QA_THUMBNAIL={thumbnail}")
+    print("VISUAL_QA_THUMBNAIL_DIMENSIONS=1280x720 PASS")
+    probe = subprocess.run(
+        ["ffprobe", "-v", "error", "-show_entries",
+         "format=duration:stream=codec_name,width,height", "-of", "json", str(video)],
+        check=True, capture_output=True, text=True
+    )
+    import json
+    metadata = json.loads(probe.stdout)
+    streams = metadata["streams"]
+    v = next(s for s in streams if s.get("codec_name") == "h264")
+    a = next(s for s in streams if s.get("codec_name") == "aac")
+    assert (v["width"], v["height"]) == (1080, 1920), v
+    qc = bot.ffprobe_check(video)
+    bot.validate_video_duration(qc, "short")
+    bot.validate_video_profile(qc, "short")
+    assert 35 <= qc["duration_seconds"] <= 70, qc
+    print("VISUAL_QA_PRODUCTION_SHORT_DURATION=" + str(qc["duration_seconds"]) + "s PASS")
+    assert a["codec_name"] == "aac"
+    subprocess.run(["ffmpeg", "-v", "error", "-i", str(video), "-f", "null", "-"],
+                   check=True, capture_output=True)
+    # Extract six evenly spaced frames and assemble a contact sheet for inspection.
+    frames = []
+    with VideoFileClip(str(video)) as clip:
+        # Prove that the renderer moves within a single shot, not only between scenes.
+        motion_a = clip.get_frame(0.45).astype(np.int16)
+        motion_b = clip.get_frame(1.45).astype(np.int16)
+        motion_delta = float(np.mean(np.abs(motion_a - motion_b)))
+        assert motion_delta > 0.35, f"Insufficient within-scene animation: {motion_delta:.3f}"
+        print(f"VISUAL_QA_WITHIN_SCENE_MOTION_DELTA={motion_delta:.3f}")
+        for i in range(6):
+            t = min(clip.duration - 0.05, 0.5 + i * 2.8)
+            frame_path = OUT / f"frame_{i+1}.jpg"
+            clip.save_frame(str(frame_path), t=t)
+            im = Image.open(frame_path).convert("RGB")
+            im.thumbnail((270, 480))
+            frames.append(im.copy())
+    sheet = Image.new("RGB", (270 * 3, 480 * 2), (12, 18, 28))
+    draw = ImageDraw.Draw(sheet)
+    for i, im in enumerate(frames):
+        x, y = (i % 3) * 270, (i // 3) * 480
+        sheet.paste(im, (x, y))
+        draw.rectangle((x, y, x+269, y+479), outline=(235, 235, 235), width=2)
+    sheet.save(OUT / "contact-sheet.jpg", quality=92)
+    print(f"VISUAL_QA_VIDEO={video}")
+    print(f"VISUAL_QA_DURATION={metadata['format']['duration']}")
+    print(f"VISUAL_QA_SOURCES={sources}")
+    print("VISUAL_QA_H264_AAC_DECODE=PASS")
+    print("VISUAL_QA_WITHIN_SCENE_MOTION=PASS")
+
+if __name__ == "__main__":
+    asyncio.run(main())

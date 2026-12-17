@@ -1,0 +1,139 @@
+name: Python and video-render smoke tests
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Validate each pushed commit once; workflow_dispatch remains available for reruns.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.head.ref || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  smoke-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install system fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-noto-core ffmpeg espeak-ng
+          fc-cache -f
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Compile and import application
+        run: |
+          python -m compileall -q bot.py agents.py agent_supervisor.py stickman_engine.py tests
+          python - <<'PY'
+          import bot
+          import stickman_engine
+          import moviepy
+          import PIL
+          print("Application and animated renderer imports: OK")
+          print("MoviePy:", moviepy.__version__)
+          print("Pillow:", PIL.__version__)
+          assert moviepy.__version__ == "1.0.3"
+          assert PIL.__version__ == "9.5.0"
+          PY
+
+      - name: Test multi-agent orchestration and animation engine
+        run: python -m unittest discover -s tests -v
+
+      - name: Note external RSS integration boundary
+        run: echo "Live RSS is intentionally excluded from deterministic CI; provider/network behavior is covered by mocked unit tests."
+
+      - name: Verify Hindi TTS fallback path
+        run: |
+          python - <<'PY'
+          import asyncio
+          import sys
+          import tempfile
+          import types
+          from pathlib import Path
+          import bot
+
+          class BrokenEdge:
+              def __init__(self, *args, **kwargs):
+                  pass
+              async def save(self, path):
+                  raise RuntimeError("simulated Edge TTS outage")
+
+          class FakeGoogleTTS:
+              def __init__(self, **kwargs):
+                  pass
+              def save(self, path):
+                  Path(path).write_bytes(b"fake-mp3-audio" * 200)
+
+          fake_gtts = types.ModuleType("gtts")
+          fake_gtts.gTTS = FakeGoogleTTS
+          original = bot.edge_tts.Communicate
+          bot.edge_tts.Communicate = BrokenEdge
+          sys.modules["gtts"] = fake_gtts
+          try:
+              with tempfile.TemporaryDirectory() as directory:
+                  output = Path(directory) / "fallback.mp3"
+                  asyncio.run(bot.generate_voice("नमस्ते", output))
+                  assert output.exists() and output.stat().st_size > 1024
+          finally:
+              bot.edge_tts.Communicate = original
+              sys.modules.pop("gtts", None)
+          print("Hindi TTS fallback path: OK")
+          PY
+
+      - name: Render real Hindi stickman visual QA sample
+        run: python scripts/render_visual_qa_sample.py
+
+      - name: Upload real animation sample and contact sheet
+        uses: actions/upload-artifact@v4
+        with:
+          name: stickman-visual-qa
+          path: |
+            visual-qa/*.mp4
+            visual-qa/contact-sheet.jpg
+            visual-qa/frame_*.jpg
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Render one-second MoviePy compatibility sample
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from moviepy.editor import ColorClip, CompositeVideoClip
+          import subprocess
+
+          base = ColorClip((320, 240), color=(20, 40, 60)).set_duration(1)
+          zoomed = base.resize(lambda t: 1.0 + 0.035 * t).set_position("center")
+          clip = CompositeVideoClip([zoomed], size=(320, 240)).set_duration(1)
+          output = Path("smoke-test.mp4")
+          try:
+              clip.write_videofile(
+                  str(output), fps=30, codec="libx264",
+                  audio=False, logger=None, preset="ultrafast"
+              )
+          finally:
+              clip.close()
+              base.close()
+          subprocess.run(
+              ["ffmpeg", "-v", "error", "-i", str(output), "-f", "null", "-"],
+              check=True, capture_output=True
+          )
+          assert output.exists() and output.stat().st_size > 1000
+          print("MoviePy resize + H.264 render + FFmpeg decode: OK")
+          PY
