@@ -2,7 +2,7 @@ name: CozyClay 3D finance sample
 on:
   push:
     paths:
-      - "scripts/cozyclay_3d_export.mjs"
+      - "scripts/blender_finance_3d.py"
       - "scripts/package_3d_sample.py"
       - "scripts/production_workflow.py"
       - ".github/workflows/cozyclay-3d-sample.yml"
@@ -18,32 +18,21 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22.19.0"
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
       - name: Install FFmpeg and Python voice tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg
+          sudo apt-get install -y ffmpeg blender fonts-noto-core
           python -m pip install --upgrade pip
           pip install edge-tts
-      - name: Checkout and build CozyClay
+      - name: Render three animated Blender 3D story shots
         run: |
-          git clone --depth 1 https://github.com/HaD0Yun/CozyClay.git /tmp/cozyclay
-          cd /tmp/cozyclay
-          npm ci
-          npm install --no-save playwright
-          npx playwright install --with-deps chromium
-          npm run build
-      - name: Render real 3D scene to MP4
-        run: |
-          mkdir -p visual-qa-3d
-          cd /tmp/cozyclay
-          cp "$GITHUB_WORKSPACE/scripts/cozyclay_3d_export.mjs" ./cozyclay_3d_export.mjs
-          OUTPUT_DIR="$GITHUB_WORKSPACE/visual-qa-3d" node ./cozyclay_3d_export.mjs
+          set -euo pipefail
+          blender --background --python scripts/blender_finance_3d.py
+          test -s visual-qa-3d/cozyclay-finance-3d-silent.mp4
+          test -s visual-qa-3d/cozyclay-3d-scene.png
       - name: Build storyboard, segmented Hindi VO and scene QA
         run: python scripts/production_workflow.py
       - name: Mix synchronized narration and verify final MP4
@@ -55,6 +44,7 @@ jobs:
           path: |
             visual-qa-3d/hindi-finance-3d-sample.mp4
             visual-qa-3d/cozyclay-3d-scene.png
+            visual-qa-3d/blender-shot-*.png
             visual-qa-3d/cozyclay-finance-3d-silent.mp4
             visual-qa-3d/storyboard.json
             visual-qa-3d/beat-*.jpg
