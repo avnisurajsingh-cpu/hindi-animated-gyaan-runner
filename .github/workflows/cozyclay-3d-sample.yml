@@ -9,7 +9,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: cozyclay-3d-sample
+  group: cozyclay-3d-sample-fast
   cancel-in-progress: false
 jobs:
   render-3d-sample:
