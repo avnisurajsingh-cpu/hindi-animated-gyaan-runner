@@ -195,13 +195,18 @@ def generate_original_music_bed(path: Path, duration_seconds: int = 48, sample_r
                 t = n / sample_rate
                 chord = chords[int(t // (duration_seconds / 4)) % 4]
                 phase = t % (duration_seconds / 4)
-                pad = sum(math.sin(two_pi * f * t) for f in chord) * 0.020
-                bass = math.sin(two_pi * (chord[0] / 2) * t) * 0.025
+                pad = sum(math.sin(two_pi * f * t) for f in chord) * 0.045
+                bass = math.sin(two_pi * (chord[0] / 2) * t) * 0.055
                 beat_phase = t % 1.5
-                pluck = math.sin(two_pi * chord[2] * t) * math.exp(-beat_phase * 5.0) * 0.035
-                pulse = 0.88 + 0.12 * math.sin(two_pi * 0.18 * t)
+                pluck = math.sin(two_pi * chord[2] * t) * math.exp(-beat_phase * 4.0) * 0.065
+                # Soft original kick and high tick add a gentle rhythmic pulse without masking speech.
+                kick_phase = t % 0.75
+                kick = math.sin(two_pi * (58.0 - 18.0 * min(1.0, kick_phase / 0.12)) * t) * math.exp(-kick_phase * 18.0) * 0.045
+                tick_phase = t % 0.375
+                tick = math.sin(two_pi * 6200.0 * t) * math.exp(-tick_phase * 34.0) * 0.008
+                pulse = 0.90 + 0.10 * math.sin(two_pi * 0.18 * t)
                 fade = min(1.0, t / 2.0, max(0.0, (duration_seconds - t) / 2.0))
-                sample = max(-0.85, min(0.85, (pad + bass + pluck) * pulse * fade))
+                sample = max(-0.85, min(0.85, (pad + bass + pluck + kick + tick) * pulse * fade))
                 block.extend(struct.pack("<h", int(sample * 32767)))
             wav.writeframesraw(block)
     return path
