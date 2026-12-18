@@ -3,6 +3,8 @@ name: Python and video-render smoke tests
 on:
   push:
   workflow_dispatch:
+  schedule:
+    - cron: "30 2 * * *"
 
 permissions:
   contents: read
@@ -105,6 +107,21 @@ jobs:
               sys.modules.pop("gtts", None)
           print("Hindi TTS fallback path: OK")
           PY
+
+      - name: Render real Hindi stickman visual QA sample
+        run: python scripts/render_visual_qa_sample.py
+
+      - name: Upload stickman visual QA video and contact sheet
+        uses: actions/upload-artifact@v4
+        with:
+          name: stickman-visual-qa
+          path: |
+            visual-qa/*.mp4
+            visual-qa/contact-sheet.jpg
+            visual-qa/frame_*.jpg
+            visual-qa/*_thumbnail.jpg
+          if-no-files-found: error
+          retention-days: 7
 
       - name: Record external artwork integration boundary
         run: |
