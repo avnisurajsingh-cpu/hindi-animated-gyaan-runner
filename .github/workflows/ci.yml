@@ -34,6 +34,11 @@ jobs:
           path: private-source
           persist-credentials: false
 
+      - name: Record exact private source revision
+        run: |
+          echo "PRIVATE_SOURCE_SHA=$(git rev-parse HEAD)"
+          git log -1 --oneline
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
