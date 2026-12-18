@@ -42,6 +42,27 @@ class ContinuousImprovementTests(unittest.TestCase):
             self.assertEqual(current.data["improvement_memory"]["previous_job_id"], "previous-job")
             self.assertTrue(all(item["source_job_id"] == "previous-job" for item in directives))
 
+    def test_unresolved_feedback_survives_an_intervening_failed_run(self):
+        with tempfile.TemporaryDirectory() as directory:
+            engine = ContinuousImprovementEngine(Path(directory) / "history.json")
+            reviewed = JobContext("reviewed-job", "short")
+            engine.record_outcome({
+                "job_id": "reviewed-job", "status": "rejected",
+                "quality_feedback": {"issues": ["visual_quality"]},
+            }, reviewed)
+            failed = JobContext("failed-job", "short")
+            failed.record("video_editor", "failed", error="RuntimeError")
+            engine.record_outcome({
+                "job_id": "failed-job", "status": "failed",
+            }, failed)
+            current = JobContext("next-job", "short")
+            directives = engine.prepare(current)
+            self.assertIn("visual_quality", {item["issue"] for item in directives})
+            self.assertEqual(
+                next(item for item in directives if item["issue"] == "visual_quality")["source_job_id"],
+                "reviewed-job",
+            )
+
     def test_fallback_art_is_flagged_for_next_scene_agent(self):
         with tempfile.TemporaryDirectory() as directory:
             engine = ContinuousImprovementEngine(Path(directory) / "history.json")
