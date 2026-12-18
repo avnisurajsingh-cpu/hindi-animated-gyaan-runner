@@ -1197,6 +1197,15 @@ def send_telegram_video(path, project, job_id, qc, artwork_sources):
         "inline_keyboard": [
             [{"text": "APPROVE & UPLOAD" if ENABLE_YOUTUBE_UPLOAD else "APPROVE VIDEO", "callback_data": f"approve:{job_id}"}],
             [{"text": "REJECT", "callback_data": f"reject:{job_id}"}],
+            [
+                {"text": "Visual", "callback_data": f"feedback:visual_quality:{job_id}"},
+                {"text": "3D", "callback_data": f"feedback:3d_quality:{job_id}"},
+                {"text": "Audio", "callback_data": f"feedback:audio_quality:{job_id}"},
+            ],
+            [
+                {"text": "Pacing", "callback_data": f"feedback:pacing:{job_id}"},
+                {"text": "Render speed", "callback_data": f"feedback:render_performance:{job_id}"},
+            ],
         ]
     }
 
@@ -1256,7 +1265,7 @@ def send_telegram_video(path, project, job_id, qc, artwork_sources):
     raise RuntimeError("Telegram sendVideo failed unexpectedly.")
 
 
-def wait_for_approval(job_id, message_id):
+def wait_for_approval(job_id, message_id, feedback_callback=None):
     """Only the configured chat AND configured sender can approve/reject."""
     deadline = time.time() + APPROVAL_TIMEOUT_SECONDS
     offset = None
@@ -1301,13 +1310,37 @@ def wait_for_approval(job_id, message_id):
                 )
                 continue
 
-            if (
-                callback_message_id != message_id
-                or data not in (
-                    f"approve:{job_id}",
-                    f"reject:{job_id}",
+            if callback_message_id != message_id:
+                telegram_api(
+                    "answerCallbackQuery",
+                    {
+                        "callback_query_id": callback.get("id"),
+                        "text": "This approval request is no longer active.",
+                    },
                 )
-            ):
+                continue
+
+            if data.startswith(f"feedback:") and data.endswith(f":{job_id}"):
+                issue = data[len("feedback:"):].rsplit(":", 1)[0]
+                allowed_issues = {
+                    "visual_quality", "3d_quality", "audio_quality",
+                    "pacing", "render_performance",
+                }
+                if issue not in allowed_issues:
+                    telegram_api("answerCallbackQuery", {
+                        "callback_query_id": callback.get("id"),
+                        "text": "Unknown feedback category.",
+                    })
+                    continue
+                if feedback_callback:
+                    feedback_callback(issue)
+                telegram_api("answerCallbackQuery", {
+                    "callback_query_id": callback.get("id"),
+                    "text": "Feedback saved for the next production.",
+                })
+                continue
+
+            if data not in (f"approve:{job_id}", f"reject:{job_id}"):
                 # Ignore stale callbacks from older jobs without interrupting
                 # the active approval request.
                 telegram_api(
@@ -1438,6 +1471,13 @@ def finalize_job_record(job, orchestrator, context, job_id):
     """Persist the specialist health audit regardless of the pipeline outcome."""
     if job.get("status") in ("running", "pending_approval"):
         job["status"] = "failed"
+    improvement = getattr(orchestrator, "improvement", None)
+    if improvement is not None:
+        try:
+            job["quality_improvement"] = improvement.record_outcome(job, context)
+        except Exception as improvement_error:
+            job["quality_improvement_error"] = type(improvement_error).__name__
+            log.exception("Could not persist continuous-improvement history")
     job["agent_health"] = orchestrator.health.audit(
         context, analytics_expected=(job.get("status") == "published")
     )
@@ -1592,7 +1632,12 @@ async def main():
         decision = orchestrator.telegram.run(
             context,
             lambda: orchestrator.telegram.await_decision(
-                lambda: wait_for_approval(job_id, message_id)
+                lambda: wait_for_approval(
+                    job_id, message_id,
+                    feedback_callback=lambda issue: context.data.setdefault(
+                        "quality_feedback", {"issues": [], "notes": ""}
+                    )["issues"].append(issue)
+                )
             ),
         )
         job["status"] = decision
