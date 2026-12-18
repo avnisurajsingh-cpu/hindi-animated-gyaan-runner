@@ -15,10 +15,25 @@ jobs:
       - uses: actions/checkout@v4
       - name: Determine Blender quality profile
         run: |
-          PROFILE=baseline
-          if [[ -f data/quality_improvement_history.json ]] && grep -q '"3d_quality"' data/quality_improvement_history.json; then
-            PROFILE=enhanced
-          fi
+          PROFILE=$(python3 - <<'PY'
+          import json
+          from pathlib import Path
+          path = Path("data/quality_improvement_history.json")
+          records = []
+          if path.is_file():
+              try:
+                  records = json.loads(path.read_text(encoding="utf-8")).get("records", [])
+              except (OSError, ValueError, TypeError):
+                  records = []
+          issues = []
+          for record in reversed(records[-5:]):
+              if isinstance(record, dict):
+                  feedback = record.get("quality_feedback", {})
+                  if isinstance(feedback, dict) and isinstance(feedback.get("issues", []), list):
+                      issues.extend(feedback.get("issues", []))
+          print("enhanced" if "3d_quality" in issues else "baseline")
+          PY
+          )
           if [[ "$GITHUB_REF_NAME" == "feat/continuous-quality-improvement" || "$GITHUB_REF_NAME" == "feat/continuous-improvement-director" ]]; then
             PROFILE=enhanced
           fi
