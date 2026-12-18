@@ -17,6 +17,13 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+      - name: Seed 3D review-history fixture on the feature branch
+        if: github.ref_name == 'feat/continuous-quality-improvement' || github.ref_name == 'feat/continuous-improvement-director'
+        run: |
+          mkdir -p data
+          cat > data/quality_improvement_history.json <<'JSON'
+          {"version":1,"records":[{"job_id":"ci-fixture","quality_feedback":{"issues":["3d_quality"]}}]}
+          JSON
       - name: Determine Blender quality profile
         run: |
           PROFILE=$(python3 - <<'PY'
@@ -38,9 +45,6 @@ jobs:
           print("enhanced" if "3d_quality" in issues else "baseline")
           PY
           )
-          if [[ "$GITHUB_REF_NAME" == "feat/continuous-quality-improvement" || "$GITHUB_REF_NAME" == "feat/continuous-improvement-director" ]]; then
-            PROFILE=enhanced
-          fi
           echo "BLENDER_QUALITY_PROFILE=$PROFILE" >> "$GITHUB_ENV"
           echo "BLENDER_QUALITY_PROFILE=$PROFILE"
       - name: Restore Blender frame cache
