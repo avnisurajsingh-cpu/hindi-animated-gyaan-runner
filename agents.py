@@ -434,7 +434,14 @@ class VoiceSoundAgent(Agent):
         """Return an async voice wrapper that records completion/failure per narration."""
         async def bound(*args: Any, **kwargs: Any) -> Any:
             async def generate_and_validate():
-                result = generator(*args, **kwargs)
+                call_kwargs = dict(kwargs)
+                directives = [
+                    item["instruction"] for item in context.data.get("improvement_directives", [])
+                    if isinstance(item, dict) and "voice_sound" in item.get("agents", [])
+                ]
+                if directives and "quality_directives" in inspect.signature(generator).parameters:
+                    call_kwargs["quality_directives"] = directives
+                result = generator(*args, **call_kwargs)
                 if inspect.isawaitable(result):
                     result = await result
                 output_path = kwargs.get("path") or (args[1] if len(args) > 1 else None)
