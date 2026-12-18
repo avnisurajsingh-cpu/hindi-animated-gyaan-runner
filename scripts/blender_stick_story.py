@@ -36,6 +36,7 @@ def frame_cache_signature(action, seconds, portrait, ci_preview, quality_profile
     config = json.dumps({
         "action": action, "seconds": seconds, "portrait": portrait,
         "ci_preview": ci_preview, "quality_profile": quality_profile,
+        "blender_version": bpy.app.version_string,
     }, sort_keys=True).encode("utf-8")
     return hashlib.sha256(script_bytes + config).hexdigest()
 
