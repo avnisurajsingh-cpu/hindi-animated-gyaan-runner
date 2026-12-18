@@ -15,17 +15,29 @@ concurrency:
 jobs:
   smoke-test:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: private-source
     steps:
-      - name: Checkout repository
+      - name: Checkout runner workflow repository
         uses: actions/checkout@v4
+
+      - name: Checkout private PR #9 source
+        uses: actions/checkout@v4
+        with:
+          repository: avnisurajsingh-cpu/yt-finance-automation
+          ref: refs/pull/9/head
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
 
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
           cache: pip
-          cache-dependency-path: requirements.txt
+          cache-dependency-path: private-source/requirements.txt
 
       - name: Install system fonts
         run: |
