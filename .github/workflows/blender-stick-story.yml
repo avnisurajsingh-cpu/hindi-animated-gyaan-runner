@@ -99,7 +99,7 @@ jobs:
           assert profile["enhanced_3d"] is True, profile
           assert metrics["scene_cache"] == "frame_cache_enabled", metrics
           assert metrics["gpu_acceleration_verified"] is False, metrics
-          assert metrics["cache_hits"] + metrics["rendered_frames"] == 3, metrics
+          assert metrics["cache_hits"] + metrics["rendered_frames"] == 30, metrics
           print("BLENDER_CI_PREVIEW=162x288, 30fps, 1s")
           print("BLENDER_3D_QUALITY_PROFILE=PASS")
           print("BLENDER_FRAME_CACHE=PASS")
