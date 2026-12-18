@@ -1,0 +1,86 @@
+name: Blender 3D stick-story prototype
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, feat/animation-engine-integration, feat/continuous-quality-improvement]
+    paths:
+      - "scripts/blender_stick_story.py"
+      - ".github/workflows/blender-stick-story.yml"
+      - "data/quality_improvement_history.json"
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore Blender frame cache
+        uses: actions/cache@v4
+        with:
+          path: artifacts/blender-story/frames
+          key: blender-frames-${{ runner.os }}-${{ hashFiles('scripts/blender_stick_story.py') }}-${{ hashFiles('data/quality_improvement_history.json') }}-demo-5s-portrait-v1
+      - name: Probe NVIDIA hardware availability
+        run: |
+          if command -v nvidia-smi >/dev/null 2>&1; then
+            nvidia-smi --query-gpu=name --format=csv,noheader
+            echo "NVIDIA_GPU_PROBE=AVAILABLE"
+          else
+            echo "NVIDIA_GPU_PROBE=NOT_DETECTED"
+          fi
+      - name: Install Blender and FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender ffmpeg libegl1 libgl1
+      - name: Render 3D animated sample
+        env:
+          FORCE_3D_QUALITY_PROFILE: "1"
+        run: |
+          blender --background --threads 2 --python scripts/blender_stick_story.py -- \
+            --output-dir artifacts/blender-story --action demo --seconds 5 --portrait --ci-preview
+      - name: Verify MP4, duration, frame rate, and actual frame changes
+        run: |
+          test -s artifacts/blender-story/stick_story.mp4
+          test -s artifacts/blender-story/preview.png
+          python - <<'PY'
+          import json
+          import subprocess
+          path = "artifacts/blender-story/stick_story.mp4"
+          probe = subprocess.run(
+              ["ffprobe", "-v", "error", "-show_entries",
+               "format=duration:stream=codec_name,width,height,r_frame_rate,nb_frames",
+               "-of", "json", path],
+              check=True, capture_output=True, text=True,
+          )
+          data = json.loads(probe.stdout)
+          video = next(s for s in data["streams"] if s["codec_name"] == "h264")
+          assert (video["width"], video["height"]) == (162, 288), video
+          assert video["r_frame_rate"] == "30/1", video
+          assert int(video["nb_frames"]) == 30, video
+          assert 0.95 <= float(data["format"]["duration"]) <= 1.05, data
+          hashes = subprocess.run(
+              ["ffmpeg", "-v", "error", "-i", path, "-vf",
+               "select='eq(n,0)+eq(n,29)'", "-fps_mode", "vfr",
+               "-f", "framemd5", "-"],
+              check=True, capture_output=True, text=True,
+          ).stdout
+          frame_hashes = [line.split(",")[-1].strip() for line in hashes.splitlines()
+                          if line and not line.startswith("#")]
+          assert len(frame_hashes) == 2, hashes
+          assert frame_hashes[0] != frame_hashes[1], "Blender animation frames did not change"
+          profile = json.load(open("artifacts/blender-story/quality_profile.json", encoding="utf-8"))
+          metrics = json.load(open("artifacts/blender-story/render_metrics.json", encoding="utf-8"))
+          assert profile["enhanced_3d"] is True, profile
+          assert metrics["scene_cache"] == "frame_cache_enabled", metrics
+          assert metrics["gpu_acceleration_verified"] is False, metrics
+          assert metrics["cache_hits"] + metrics["rendered_frames"] == 3, metrics
+          print("BLENDER_CI_PREVIEW=162x288, 30fps, 1s")
+          print("BLENDER_3D_QUALITY_PROFILE=PASS")
+          print("BLENDER_FRAME_CACHE=PASS")
+          print("GPU_ACCELERATION=NOT_VERIFIED")
+          print("BLENDER_WITHIN_CLIP_MOTION=PASS")
+          PY
+          ffmpeg -v error -i artifacts/blender-story/stick_story.mp4 -f null -
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blender-3d-stick-story-preview
+          path: artifacts/blender-story/
+          retention-days: 7
