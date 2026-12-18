@@ -138,21 +138,21 @@ def make_set(m, enhanced=False):
     bpy.ops.mesh.primitive_cube_add(size=1, location=(0,2,3), scale=(12,.2,7))
     bpy.context.object.data.materials.append(wall)
     # Large stylized bank-vault ring and floating coins create depth and readable story context.
-    bpy.ops.mesh.primitive_torus_add(major_radius=1.25,minor_radius=.12,major_segments=64,minor_segments=16,location=(1.9,1.25,2.55),rotation=(math.pi/2,0,0))
+    bpy.ops.mesh.primitive_torus_add(major_radius=1.02,minor_radius=.1,major_segments=64,minor_segments=16,location=(1.35,1.25,2.55),rotation=(math.pi/2,0,0))
     bpy.context.object.data.materials.append(gold)
     for i in range(7):
-        x=-2.7+i*.48
+        x=-1.8+i*.48
         bpy.ops.mesh.primitive_cylinder_add(vertices=48,radius=.19,depth=.07,location=(x,.2,.18+i*.045),rotation=(math.pi/2,0,0))
         c=bpy.context.object; c.name="Gold_Coin"; c.data.materials.append(gold)
         b=c.modifiers.new("Coin bevel","BEVEL"); b.width=.025; b.segments=3
         c.modifiers.new("Coin normals","WEIGHTED_NORMAL")
     # Glowing savings icon.
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=24,ring_count=12,radius=.24,location=(2.1,.9,2.55))
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=24,ring_count=12,radius=.24,location=(1.48,.9,2.55))
     bpy.context.object.data.materials.append(green)
 
 def setup_camera(end, portrait, enhanced=False):
     bpy.ops.object.camera_add(location=(0,-10,3.05)); cam=bpy.context.object
-    bpy.context.scene.camera=cam; cam.data.lens=52 if enhanced else 48
+    bpy.context.scene.camera=cam; cam.data.lens=40 if enhanced else 48
     for f,loc,target in [(1,(0,-10,3.05),(0,0,1.35)),(end,(.7,-8.7,2.9),(.35,0,1.4))]:
         cam.location=loc; cam.rotation_euler=(Vector(target)-cam.location).to_track_quat("-Z","Y").to_euler()
         cam.keyframe_insert("location",frame=f); cam.keyframe_insert("rotation_euler",frame=f)
@@ -174,9 +174,10 @@ def main():
           "shirt":mat("Electric blue jacket",(.035,.24,.82),.36),"pants":mat("Charcoal trousers",(.045,.065,.09),.65)}
     enhanced_3d = quality_profile["enhanced_3d"]
     print("QUALITY_PROFILE_3D_ENHANCED=" + ("1" if enhanced_3d else "0"))
+    animation_end = FPS if args.ci_preview else args.seconds*FPS
     make_set(mats, enhanced=enhanced_3d)
-    make_character(mats,args.action,args.seconds*FPS)
-    setup_camera(args.seconds*FPS,args.portrait,enhanced=enhanced_3d)
+    make_character(mats,args.action,animation_end)
+    setup_camera(animation_end,args.portrait,enhanced=enhanced_3d)
     scene=bpy.context.scene; scene.render.engine="BLENDER_EEVEE"
     scene.render.resolution_x=1080 if args.portrait else 1920
     scene.render.resolution_y=1920 if args.portrait else 1080
@@ -186,7 +187,7 @@ def main():
     if hasattr(scene.render, "use_persistent_data"):
         scene.render.use_persistent_data = True
     scene.render.fps=FPS; scene.frame_start=1
-    scene.frame_end=3 if args.ci_preview else args.seconds*FPS
+    scene.frame_end=animation_end
     scene.render.image_settings.file_format="PNG"; scene.render.film_transparent=False
     scene.world.color=(.018,.025,.05)
     bpy.ops.object.light_add(type="AREA",location=(-4,-4,7)); key=bpy.context.object; key.data.energy=1850 if enhanced_3d else 1500; key.data.shape="DISK"; key.data.size=5
@@ -238,7 +239,7 @@ def main():
     subprocess.run([
         "ffmpeg","-y","-v","error","-framerate",str(FPS),
         "-i",str(frames/"frame_%04d.png"),
-        *(["-vf","tpad=stop_mode=clone:stop_duration=0.9","-r",str(FPS),"-t","1"] if args.ci_preview else []),
+        *(["-r",str(FPS),"-t","1"] if args.ci_preview else []),
         "-c:v","libx264","-pix_fmt","yuv420p","-crf","20","-movflags","+faststart",str(video)
     ],check=True)
     subprocess.run(["ffmpeg","-y","-v","error","-i",str(video),"-frames:v","1",str(out/"preview.png")],check=True)
