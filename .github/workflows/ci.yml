@@ -40,7 +40,7 @@ jobs:
 
       - name: Compile and import application
         run: |
-          python -m compileall -q bot.py agents.py agent_supervisor.py continuous_improvement.py stickman_engine.py scripts/production_workflow.py scripts/package_3d_sample.py scripts/blender_finance_3d.py tests
+          python -m compileall -q bot.py agents.py agent_supervisor.py continuous_improvement.py stickman_engine.py scripts/production_workflow.py scripts/package_3d_sample.py scripts/blender_finance_3d.py scripts/blender_stick_story.py tests
           python - <<'PY'
           import bot
           import stickman_engine
