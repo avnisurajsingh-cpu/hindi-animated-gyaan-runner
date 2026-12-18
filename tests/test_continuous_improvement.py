@@ -108,7 +108,14 @@ class ContinuousImprovementTests(unittest.TestCase):
                 return {"video": "test.mp4"}
             def script_fn(topic):
                 captured["topic"] = topic
-                return {"title": "Test", "description": "Description", "tags": [], "scenes": []}
+                return {
+                    "title": "Test", "description": "Description", "tags": [],
+                    "scenes": [
+                        {"narration": f"दृश्य नंबर {index + 1}।",
+                         "visual_prompt": f"Detailed finance scene illustration number {index + 1}."}
+                        for index in range(14)
+                    ],
+                }
             result = asyncio.run(Orchestrator(improvement_history_path=str(history_path)).execute(
                 context=JobContext("script-quality", "short"),
                 research_fn=lambda: {"source": "test", "videos": [], "limitations": []},
