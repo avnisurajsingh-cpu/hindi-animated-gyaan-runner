@@ -108,7 +108,7 @@ class ContinuousImprovementEngine:
 
         # Keep unresolved feedback across intervening runs; a failed run must not
         # erase the user's last visual/audio review. De-duplicate by issue/agent.
-        for source_record in records[-5:]:
+        for source_record in reversed(records[-5:]):
             feedback = source_record.get("quality_feedback", {})
             issues = feedback.get("issues", []) if isinstance(feedback, dict) else []
             if not isinstance(issues, list):
