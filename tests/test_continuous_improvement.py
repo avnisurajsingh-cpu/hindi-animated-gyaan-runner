@@ -107,7 +107,7 @@ class ContinuousImprovementTests(unittest.TestCase):
             }, previous)
             captured = {}
             async def render(script):
-                return {"video": "test.mp4"}
+                return ("test.mp4", ["test_artwork"])
             def script_fn(topic):
                 captured["topic"] = topic
                 return {
