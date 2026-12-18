@@ -7,9 +7,9 @@ on:
 permissions:
   contents: read
 
-# Validate each pushed commit once; workflow_dispatch remains available for reruns.
+# Validate each pushed commit once; manual reruns remain available.
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.event.pull_request.head.ref || github.ref_name }}
+  group: ci-${{ github.workflow }}-${{ github.ref_name }}
   cancel-in-progress: false
 
 jobs:
@@ -23,7 +23,7 @@ jobs:
       - name: Checkout runner workflow repository
         uses: actions/checkout@v4
 
-      - name: Checkout private PR #9 source
+      - name: Checkout private 2D source snapshot
         uses: actions/checkout@v4
         with:
           repository: avnisurajsingh-cpu/yt-finance-automation
@@ -39,37 +39,34 @@ jobs:
           cache: pip
           cache-dependency-path: private-source/requirements.txt
 
-      - name: Install system fonts
+      - name: Install system fonts and media tools
         run: |
           sudo apt-get update
           sudo apt-get install -y fonts-noto-core ffmpeg espeak-ng
           fc-cache -f
 
-      - name: Install dependencies
+      - name: Install Python dependencies
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Compile and import application
+      - name: Compile and import the active 2D application
         run: |
-          python -m compileall -q bot.py agents.py agent_supervisor.py stickman_engine.py scripts/production_workflow.py scripts/package_3d_sample.py scripts/blender_finance_3d.py tests
+          python -m compileall -q bot.py agents.py stickman_engine.py tests
           python - <<'PY'
           import bot
           import stickman_engine
           import moviepy
           import PIL
-          print("Application and animated renderer imports: OK")
+          print("Application and 2D renderer imports: OK")
           print("MoviePy:", moviepy.__version__)
           print("Pillow:", PIL.__version__)
           assert moviepy.__version__ == "1.0.3"
           assert PIL.__version__ == "9.5.0"
           PY
 
-      - name: Test multi-agent orchestration and animation engine
+      - name: Test agent orchestration and 2D animation engine
         run: python -m unittest discover -s tests -v
-
-      - name: Note external RSS integration boundary
-        run: echo "Live RSS is intentionally excluded from deterministic CI; provider/network behavior is covered by mocked unit tests."
 
       - name: Verify Hindi TTS fallback path
         run: |
@@ -111,10 +108,10 @@ jobs:
 
       - name: Record external artwork integration boundary
         run: |
-          echo "Deterministic CI does not consume quota-limited Cloudflare image-generation credits."
-          echo "Live AI artwork and production visual approval remain gated in the dedicated render workflow."
+          echo "Deterministic CI does not consume quota-limited AI image-generation credits."
+          echo "Production AI artwork and visual approval remain gated in the private production workflow."
 
-      - name: Render one-second MoviePy compatibility sample
+      - name: Render and decode a MoviePy H.264 compatibility sample
         run: |
           python - <<'PY'
           from pathlib import Path
