@@ -1,0 +1,78 @@
+name: Seaside parallel render benchmark
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "scripts/reference_3d_quality_test.py"
+      - ".github/workflows/seaside-parallel-benchmark.yml"
+permissions:
+  contents: read
+concurrency:
+  group: seaside-parallel-benchmark
+  cancel-in-progress: false
+jobs:
+  render-chunk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        chunk: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inspect runner hardware
+        run: |
+          echo "CPU_COUNT=$(nproc)"
+          lscpu | head -20
+          if command -v nvidia-smi >/dev/null 2>&1; then nvidia-smi; else echo "GPU_STATUS=NO_NVIDIA_GPU"; fi
+          ls -l /dev/dri /dev/nvidia* 2>/dev/null || true
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender ffmpeg libegl1 libgl1 libgles2 libglx-mesa0 libgl1-mesa-dri libgbm1
+          blender --version
+      - name: Render assigned frame range
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+          MESA_LOADER_DRIVER_OVERRIDE: llvmpipe
+          EGL_PLATFORM: surfaceless
+          CHUNK_ONLY: "1"
+          BLENDER_THREADS: "2"
+        run: |
+          set -euo pipefail
+          START=$(( ${{ matrix.chunk }} * 60 + 1 ))
+          END=$(( START + 59 ))
+          echo "FRAME_RANGE=$START-$END"
+          mkdir -p reference-3d-quality-test
+          FRAME_START=$START FRAME_END=$END blender --background --python scripts/reference_3d_quality_test.py 2>&1 | tee chunk-${{ matrix.chunk }}.log
+          grep "RENDER_METRICS" chunk-${{ matrix.chunk }}.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: seaside-frames-${{ matrix.chunk }}
+          path: reference-3d-quality-test/frame_*.png
+          if-no-files-found: error
+          retention-days: 3
+  assemble:
+    needs: render-chunk
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: seaside-frames-*
+          path: frames
+          merge-multiple: true
+      - name: Assemble and verify native video
+        run: |
+          set -euo pipefail
+          test "$(find frames -name 'frame_*.png' | wc -l)" -eq 240
+          ffmpeg -y -framerate 30 -i frames/frame_%04d.png -c:v libx264 -preset medium -crf 17 -pix_fmt yuv420p seaside-parallel-benchmark.mp4
+          ffprobe -v error -show_entries format=duration -show_entries stream=width,height,avg_frame_rate,codec_name -of json seaside-parallel-benchmark.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: seaside-parallel-benchmark-video
+          path: seaside-parallel-benchmark.mp4
+          retention-days: 7
