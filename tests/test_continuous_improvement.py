@@ -84,13 +84,15 @@ class ContinuousImprovementTests(unittest.TestCase):
             "instruction": "Improve narration clarity.",
         }]
         received = {}
-        async def generator(text, path, quality_directives=None):
-            received["directives"] = quality_directives
-            return "audio"
-        result = asyncio.run(VoiceSoundAgent().bind_voice_generator(
-            context, generator
-        )("नमस्ते", "voice.mp3"))
-        self.assertEqual(result, "audio")
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "voice.mp3"
+            async def generator(text, path, quality_directives=None):
+                received["directives"] = quality_directives
+                Path(path).write_bytes(b"test-audio" * 200)
+            result = asyncio.run(VoiceSoundAgent().bind_voice_generator(
+                context, generator
+            )("नमस्ते", str(output)))
+        self.assertIsNone(result)
         self.assertEqual(received["directives"], ["Improve narration clarity."])
 
     def test_scriptwriter_receives_previous_pacing_feedback(self):
