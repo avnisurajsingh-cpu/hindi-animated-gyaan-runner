@@ -148,10 +148,12 @@ def ocean_mesh():
 
 def main():
     bpy.ops.object.select_all(action="SELECT");bpy.ops.object.delete(use_global=False)
-    sc=bpy.context.scene;sc.render.engine="BLENDER_EEVEE_NEXT" if hasattr(bpy.types,"SceneEEVEE") else "BLENDER_EEVEE"
+    sc=bpy.context.scene
+    try: sc.render.engine="BLENDER_EEVEE_NEXT"
+    except Exception: sc.render.engine="BLENDER_EEVEE"
     sc.render.resolution_x=W;sc.render.resolution_y=H;sc.render.resolution_percentage=100
     sc.render.fps=FPS;sc.render.image_settings.file_format="PNG";sc.render.image_settings.color_mode="RGB"
-    sc.eevee.taa_render_samples=16 if hasattr(sc,"eevee") else 16
+    if hasattr(sc,"eevee"): sc.eevee.taa_render_samples=16
     sc.view_settings.view_transform="AgX"
     sc.world.color=(.16,.19,.23)
     cube("wide sand beach",(0,-3,-.55),(30,14,1),sand,.1)
