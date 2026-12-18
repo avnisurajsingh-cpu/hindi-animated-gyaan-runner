@@ -88,7 +88,7 @@ class ContinuousImprovementEngine:
         try:
             payload = json.loads(self.history_path.read_text(encoding="utf-8"))
             records = payload.get("records", []) if isinstance(payload, dict) else []
-            return records[-self.MAX_RECORDS:] if isinstance(records, list) else []
+            return [item for item in records[-self.MAX_RECORDS:] if isinstance(item, dict)] if isinstance(records, list) else []
         except (OSError, ValueError, TypeError):
             # Preserve the damaged file for diagnosis; do not overwrite silently.
             return []
@@ -108,6 +108,8 @@ class ContinuousImprovementEngine:
 
         feedback = previous.get("quality_feedback", {})
         issues = feedback.get("issues", []) if isinstance(feedback, dict) else []
+        if not isinstance(issues, list):
+            issues = []
         for issue in issues:
             key = str(issue).strip().lower().replace("-", "_").replace(" ", "_")
             spec = ISSUE_DIRECTIVES.get(key)
