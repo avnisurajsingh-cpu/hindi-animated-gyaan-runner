@@ -28,18 +28,16 @@ def load_quality_profile():
                     issues.extend(str(tag).strip().lower() for tag in tags)
         except (OSError, ValueError, TypeError):
             print("QUALITY_HISTORY_READ=FAILED; using baseline 3D profile")
-    return {"enhanced_3d": os.getenv("FORCE_3D_QUALITY_PROFILE", "").strip() == "1" or "3d_quality" in issues}
+    return {"enhanced_3d": os.getenv("BLENDER_QUALITY_PROFILE", "").strip().lower() == "enhanced" or "3d_quality" in issues}
 
 
 def frame_cache_signature(action, seconds, portrait, ci_preview, quality_profile):
     script_bytes = Path(__file__).read_bytes()
-    history_path = Path(__file__).resolve().parents[1] / "data" / "quality_improvement_history.json"
-    history_bytes = history_path.read_bytes() if history_path.is_file() else b""
     config = json.dumps({
         "action": action, "seconds": seconds, "portrait": portrait,
         "ci_preview": ci_preview, "quality_profile": quality_profile,
     }, sort_keys=True).encode("utf-8")
-    return hashlib.sha256(script_bytes + history_bytes + config).hexdigest()
+    return hashlib.sha256(script_bytes + config).hexdigest()
 
 def mat(name, color, roughness=.55, metallic=0.0, emission=0.0):
     m=bpy.data.materials.new(name); m.diffuse_color=(*color,1); m.use_nodes=True
