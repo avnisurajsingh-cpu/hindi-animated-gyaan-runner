@@ -525,7 +525,7 @@ Quality rules (strict):
     }
 
 
-async def generate_voice(text, path):
+async def generate_voice(text, path, quality_directives=None):
     """Use Edge TTS, Google TTS, then an offline Hindi eSpeak fallback."""
     global _EDGE_TTS_BLOCKED, _GTTS_BLOCKED
     path = Path(path)
@@ -535,7 +535,8 @@ async def generate_voice(text, path):
     if not _EDGE_TTS_BLOCKED:
         for attempt in range(3):
             try:
-                communicator = edge_tts.Communicate(text, VOICE, rate="+0%")
+                rate = "-5%" if quality_directives else "+0%"
+                communicator = edge_tts.Communicate(text, VOICE, rate=rate)
                 await communicator.save(str(path))
                 if path.exists() and path.stat().st_size > 1024:
                     log.info("Voice generated with Edge TTS.")
@@ -557,7 +558,7 @@ async def generate_voice(text, path):
             from gtts import gTTS
             path.unlink(missing_ok=True)
             await asyncio.to_thread(
-                gTTS(text=text, lang="hi", slow=False).save,
+                gTTS(text=text, lang="hi", slow=bool(quality_directives)).save,
                 str(path),
             )
             if path.exists() and path.stat().st_size > 1024:
@@ -582,7 +583,7 @@ async def generate_voice(text, path):
         wav_path = path.with_suffix(".espeak.wav")
         path.unlink(missing_ok=True)
         subprocess.run(
-            [espeak, "-v", "hi", "-s", "145", "-w", str(wav_path), str(text)],
+            [espeak, "-v", "hi", "-s", "138" if quality_directives else "145", "-w", str(wav_path), str(text)],
             check=True, capture_output=True, text=True, timeout=90,
         )
         subprocess.run(
