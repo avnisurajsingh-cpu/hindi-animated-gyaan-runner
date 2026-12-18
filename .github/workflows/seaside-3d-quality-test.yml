@@ -1,0 +1,58 @@
+name: Seaside 3D quality proof shot
+on:
+  push:
+    paths:
+      - "scripts/reference_3d_quality_test.py"
+      - ".github/workflows/seaside-3d-quality-test.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: seaside-3d-quality-proof
+  cancel-in-progress: false
+jobs:
+  proof-shot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install Blender and FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender ffmpeg libegl1 libgl1 libgles2 libglx-mesa0 libgl1-mesa-dri libgbm1
+          blender --version
+          ffmpeg -version | head -n 1
+      - name: Render native 1080x1920 3D proof shot
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+          MESA_LOADER_DRIVER_OVERRIDE: llvmpipe
+          EGL_PLATFORM: surfaceless
+        run: |
+          set -euo pipefail
+          blender --background --python scripts/reference_3d_quality_test.py
+          test -s reference-3d-quality-test/seaside-quality-test.mp4
+          ffprobe -v error -select_streams v:0 -show_entries stream=width,height,avg_frame_rate,codec_name -of json reference-3d-quality-test/seaside-quality-test.mp4
+          ffmpeg -y -ss 1 -i reference-3d-quality-test/seaside-quality-test.mp4 -frames:v 1 reference-3d-quality-test/proof-frame.jpg
+      - name: Upload proof shot and inspection frame
+        uses: actions/upload-artifact@v4
+        with:
+          name: seaside-3d-quality-proof-shot
+          path: |
+            reference-3d-quality-test/seaside-quality-test.mp4
+            reference-3d-quality-test/proof-frame.jpg
+          if-no-files-found: error
+          retention-days: 7
+      - name: Send proof shot to Telegram for review
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          set -euo pipefail
+          if [ -n "$TELEGRAM_BOT_TOKEN" ] && [ -n "$TELEGRAM_CHAT_ID" ]; then
+            curl --fail --silent --show-error --retry 2 -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendVideo" -F "chat_id=${TELEGRAM_CHAT_ID}" -F "video=@reference-3d-quality-test/seaside-quality-test.mp4;type=video/mp4" -F "supports_streaming=true" -F "caption=8-second 3D quality proof shot. Review only; public YouTube upload is OFF."
+          else
+            echo "Telegram secrets unavailable; proof shot is in Actions artifact."
+          fi
