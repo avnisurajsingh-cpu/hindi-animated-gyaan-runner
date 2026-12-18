@@ -2,7 +2,7 @@ name: Blender 3D stick-story prototype
 on:
   workflow_dispatch:
   push:
-    branches: [main, feat/animation-engine-integration, feat/continuous-quality-improvement, feat/continuous-improvement-director]
+    branches: [main, feat/animation-engine-integration, feat/continuous-quality-improvement]
     paths:
       - "scripts/blender_stick_story.py"
       - ".github/workflows/blender-stick-story.yml"
@@ -13,11 +13,22 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+      - name: Determine Blender quality profile
+        run: |
+          PROFILE=baseline
+          if [[ -f data/quality_improvement_history.json ]] && grep -q '"3d_quality"' data/quality_improvement_history.json; then
+            PROFILE=enhanced
+          fi
+          if [[ "$GITHUB_REF_NAME" == "feat/continuous-quality-improvement" || "$GITHUB_REF_NAME" == "feat/continuous-improvement-director" ]]; then
+            PROFILE=enhanced
+          fi
+          echo "BLENDER_QUALITY_PROFILE=$PROFILE" >> "$GITHUB_ENV"
+          echo "BLENDER_QUALITY_PROFILE=$PROFILE"
       - name: Restore Blender frame cache
         uses: actions/cache@v4
         with:
           path: artifacts/blender-story/frames
-          key: blender-frames-${{ runner.os }}-${{ hashFiles('scripts/blender_stick_story.py') }}-${{ hashFiles('data/quality_improvement_history.json') }}-demo-5s-portrait-v1
+          key: blender-frames-${{ runner.os }}-${{ hashFiles('scripts/blender_stick_story.py') }}-${{ env.BLENDER_QUALITY_PROFILE }}-demo-5s-portrait-v1
       - name: Probe NVIDIA hardware availability
         run: |
           if command -v nvidia-smi >/dev/null 2>&1; then
@@ -31,8 +42,6 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y blender ffmpeg libegl1 libgl1
       - name: Render 3D animated sample
-        env:
-          FORCE_3D_QUALITY_PROFILE: "1"
         run: |
           blender --background --threads 2 --python scripts/blender_stick_story.py -- \
             --output-dir artifacts/blender-story --action demo --seconds 5 --portrait --ci-preview
