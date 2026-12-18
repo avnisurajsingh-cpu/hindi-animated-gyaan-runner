@@ -14,7 +14,7 @@ This public repository is the execution copy for the HINDI ANIMATED GYAAN V2 pro
 4. Telegram approval is mandatory before any upload.
 5. No paid services or subscriptions; use free/open-source components only.
 7. The active niche is Hindi Science, Psychology & Everyday Mysteries; do not revert to Finance without explicit approval.
-6. Do not reintroduce 3D, gorilla/monkey characters, puppet rigs, or character-rig animation.
+6. Do not reintroduce 3D, gorilla/monkey characters, puppet rigs, character-rig animation, or audio-driven lip-sync.
 
 ## Output target
 - 2 Shorts per day: 1080x1920, 30 FPS.
