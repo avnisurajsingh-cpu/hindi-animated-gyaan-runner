@@ -1,10 +1,14 @@
 """Higher-quality seaside proof shot: custom meshes, shaped sedan, sculpted stylised humans and animated ocean."""
-import bpy, math, os, subprocess
+import bpy, math, os, subprocess, time
 from pathlib import Path
 from mathutils import Vector
 ROOT=Path(os.environ.get("GITHUB_WORKSPACE",Path(__file__).resolve().parents[1]))
 OUT=ROOT/"reference-3d-quality-test"; OUT.mkdir(exist_ok=True)
 W,H,FPS,DURATION=1080,1920,30,8
+FRAME_START=max(1,int(os.environ.get('FRAME_START','1')))
+FRAME_END=min(DURATION*FPS,int(os.environ.get('FRAME_END',str(DURATION*FPS))))
+CHUNK_ONLY=os.environ.get('CHUNK_ONLY','0')=='1'
+RENDER_THREADS=max(1,int(os.environ.get('BLENDER_THREADS',str(os.cpu_count() or 2))))
 
 def material(name,color,rough=.45,metal=0,trans=0):
     m=bpy.data.materials.new(name); m.diffuse_color=(*color,1); m.use_nodes=True
@@ -154,6 +158,7 @@ def main():
     sc.render.resolution_x=W;sc.render.resolution_y=H;sc.render.resolution_percentage=100
     sc.render.fps=FPS;sc.render.image_settings.file_format="PNG";sc.render.image_settings.color_mode="RGB"
     if hasattr(sc,"eevee"): sc.eevee.taa_render_samples=16
+    sc.render.threads_mode="FIXED"; sc.render.threads=RENDER_THREADS
     sc.view_settings.view_transform="AgX"
     sc.world.color=(.16,.19,.23)
     cube("wide sand beach",(0,-3,-.55),(30,14,1),sand,.1)
@@ -197,10 +202,13 @@ def main():
     bpy.ops.object.light_add(type="SUN",location=(0,0,8));sun=bpy.context.object;sun.data.energy=1.6;sun.rotation_euler=(math.radians(28),math.radians(-18),math.radians(-28))
     # Gentle atmospheric sky gradient
     sc.render.film_transparent=False
-    sc.frame_start=1;sc.frame_end=DURATION*FPS
+    sc.frame_start=FRAME_START;sc.frame_end=FRAME_END
     # Recalculate ocean vertex heights each frame: coherent traveling wave motion.
     base=[v.co.copy() for v in ocean.data.vertices]
-    for frame in range(1,DURATION*FPS+1):
+    render_started=time.monotonic()
+    print(f"PERF_CONFIG frames={FRAME_START}-{FRAME_END} threads={RENDER_THREADS} cpu={os.cpu_count()} gpu_detected={os.path.exists(chr(47)+chr(100)+chr(101)+chr(118)+chr(47)+chr(110)+chr(118)+chr(105)+chr(100)+chr(105)+chr(97)+chr(48))}",flush=True)
+    for frame in range(FRAME_START,FRAME_END+1):
+        frame_started=time.monotonic()
         t=frame/FPS
         for idx,v in enumerate(ocean.data.vertices):
             x=base[idx].x;y=base[idx].y
@@ -208,6 +216,10 @@ def main():
         ocean.data.update();sc.frame_set(frame)
         sc.render.filepath=str(OUT/f"frame_{frame:04d}.png")
         bpy.ops.render.render(write_still=True)
-    subprocess.run(["ffmpeg","-y","-framerate",str(FPS),"-i",str(OUT/"frame_%04d.png"),"-c:v","libx264","-preset","medium","-crf","17","-pix_fmt","yuv420p","-movflags","+faststart",str(OUT/"seaside-quality-test.mp4")],check=True)
-    print("QUALITY_TEST_RENDER=PASS; 8s; native 1080x1920; 30fps; 16 samples")
+        print(f"FRAME_TIMING frame={frame} seconds={time.monotonic()-frame_started:.3f}",flush=True)
+    elapsed=time.monotonic()-render_started
+    print(f"RENDER_METRICS frames={FRAME_END-FRAME_START+1} seconds={elapsed:.3f} fps={(FRAME_END-FRAME_START+1)/elapsed:.4f}",flush=True)
+    if not CHUNK_ONLY:
+        subprocess.run(["ffmpeg","-y","-framerate",str(FPS),"-start_number",str(FRAME_START),"-i",str(OUT/"frame_%04d.png"),"-frames:v",str(FRAME_END-FRAME_START+1),"-c:v","libx264","-preset","medium","-crf","17","-pix_fmt","yuv420p","-movflags","+faststart",str(OUT/"seaside-quality-test.mp4")],check=True)
+        print("QUALITY_TEST_RENDER=PASS; native 1080x1920; 30fps; 16 samples")
 if __name__=="__main__":main()
