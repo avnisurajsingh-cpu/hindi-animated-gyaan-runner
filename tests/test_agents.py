@@ -490,8 +490,8 @@ class AgentTests(unittest.TestCase):
         self.assertTrue(result["qc"]["passed"])
         self.assertEqual(
             [stage["agent"] for stage in context.stages],
-            ["competitor_research", "topic_strategy", "hindi_scriptwriter",
-             "seo_metadata", "video_editor", "quality_control"],
+            ["quality_improvement_director", "competitor_research", "topic_strategy",
+             "hindi_scriptwriter", "seo_metadata", "video_editor", "quality_control"],
         )
         self.assertTrue(all(stage["status"] == "completed" for stage in context.stages))
 
