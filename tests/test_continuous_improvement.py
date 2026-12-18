@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from agents import JobContext, SceneVisualAgent
+from agents import JobContext, SceneVisualAgent, VoiceSoundAgent, Orchestrator
 from continuous_improvement import ContinuousImprovementEngine
 
 
@@ -74,6 +74,51 @@ class ContinuousImprovementTests(unittest.TestCase):
         bound(original, 0, 1080, 1920)
         self.assertIn("Improve lighting and environment depth", captured["scene"]["visual_prompt"])
         self.assertEqual(original["visual_prompt"], "A person saving money")
+
+    def test_voice_agent_receives_audio_quality_directives(self):
+        import asyncio
+        context = JobContext("voice-quality", "short")
+        context.data["improvement_directives"] = [{
+            "issue": "audio_quality",
+            "agents": ["voice_sound"],
+            "instruction": "Improve narration clarity.",
+        }]
+        received = {}
+        async def generator(text, path, quality_directives=None):
+            received["directives"] = quality_directives
+            return "audio"
+        result = asyncio.run(VoiceSoundAgent().bind_voice_generator(
+            context, generator
+        )("नमस्ते", "voice.mp3"))
+        self.assertEqual(result, "audio")
+        self.assertEqual(received["directives"], ["Improve narration clarity."])
+
+    def test_scriptwriter_receives_previous_pacing_feedback(self):
+        import asyncio
+        with tempfile.TemporaryDirectory() as directory:
+            history_path = Path(directory) / "history.json"
+            engine = ContinuousImprovementEngine(history_path)
+            previous = JobContext("reviewed-job", "short")
+            engine.record_outcome({
+                "job_id": "reviewed-job", "status": "rejected",
+                "quality_feedback": {"issues": ["pacing"], "notes": "Scenes repeat."},
+            }, previous)
+            captured = {}
+            async def render(script):
+                return {"video": "test.mp4"}
+            def script_fn(topic):
+                captured["topic"] = topic
+                return {"title": "Test", "description": "Description", "tags": [], "scenes": []}
+            result = asyncio.run(Orchestrator(improvement_history_path=str(history_path)).execute(
+                context=JobContext("script-quality", "short"),
+                research_fn=lambda: {"source": "test", "videos": [], "limitations": []},
+                topic_fn=lambda research: {"topic": "Test topic"},
+                script_fn=script_fn,
+                render_fn=render,
+                qc_fn=lambda rendered: {"passed": True},
+            ))
+            self.assertIn("Improve scene pacing", captured["topic"]["_quality_improvement_directives"][0])
+            self.assertTrue(result["qc"]["passed"])
 
     def test_suggestions_are_never_marked_verified_without_comparable_metrics(self):
         with tempfile.TemporaryDirectory() as directory:
