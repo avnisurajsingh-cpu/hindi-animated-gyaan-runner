@@ -7,6 +7,10 @@ on:
       - "scripts/blender_stick_story.py"
       - ".github/workflows/blender-stick-story.yml"
       - "data/quality_improvement_history.json"
+concurrency:
+  group: blender-stick-story-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   render:
     runs-on: ubuntu-latest
