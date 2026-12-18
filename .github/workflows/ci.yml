@@ -124,10 +124,10 @@ jobs:
         with:
           name: stickman-visual-qa
           path: |
-            visual-qa/*.mp4
-            visual-qa/contact-sheet.jpg
-            visual-qa/frame_*.jpg
-            visual-qa/*_thumbnail.jpg
+            private-source/visual-qa/*.mp4
+            private-source/visual-qa/contact-sheet.jpg
+            private-source/visual-qa/frame_*.jpg
+            private-source/visual-qa/*_thumbnail.jpg
           if-no-files-found: error
           retention-days: 7
 
