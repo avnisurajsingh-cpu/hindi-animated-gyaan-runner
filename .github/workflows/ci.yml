@@ -75,6 +75,9 @@ jobs:
       - name: Test agent orchestration and 2D animation engine
         run: python -m unittest discover -s tests -v
 
+      - name: Verify live Hindi science and psychology competitor RSS feeds
+        run: python scripts/live_topic_research_smoke.py
+
       - name: Verify Hindi TTS fallback path
         run: |
           python - <<'PY'
