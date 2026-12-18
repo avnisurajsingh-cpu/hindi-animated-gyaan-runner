@@ -1335,7 +1335,7 @@ def wait_for_approval(job_id, message_id, feedback_callback=None):
                         "text": "Unknown feedback category.",
                     })
                     continue
-                saved = feedback_callback(issue) if feedback_callback else None
+                saved = feedback_callback(issue) if feedback_callback else False
                 telegram_api("answerCallbackQuery", {
                     "callback_query_id": callback.get("id"),
                     "text": (
