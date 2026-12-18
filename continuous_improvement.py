@@ -175,6 +175,9 @@ class ContinuousImprovementEngine:
         feedback = job.get("quality_feedback", context.data.get("quality_feedback", {}))
         if not isinstance(feedback, dict):
             feedback = {}
+        feedback_issues = feedback.get("issues", [])
+        if not isinstance(feedback_issues, list):
+            feedback_issues = []
         record = {
             "job_id": job.get("job_id", context.job_id),
             "mode": job.get("mode", context.mode),
@@ -192,7 +195,7 @@ class ContinuousImprovementEngine:
             "quality_feedback": {
                 "issues": [
                     str(issue).strip().lower().replace("-", "_").replace(" ", "_")
-                    for issue in feedback.get("issues", [])
+                    for issue in feedback_issues
                     if str(issue).strip()
                 ],
                 "notes": str(feedback.get("notes", ""))[:2000],
