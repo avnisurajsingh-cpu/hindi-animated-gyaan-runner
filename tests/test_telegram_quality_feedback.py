@@ -31,11 +31,13 @@ class TelegramQualityFeedbackTests(unittest.TestCase):
             return {"ok": True}
 
         feedback = []
-        with patch.object(bot, "TELEGRAM_CHAT_ID", "12345"), \\
-             patch.object(bot, "TELEGRAM_APPROVER_ID", "67890"), \\
-             patch.object(bot, "APPROVAL_TIMEOUT_SECONDS", 30), \\
-             patch.object(bot, "telegram_api", side_effect=fake_api), \\
-             patch.object(bot.time, "time", return_value=0):
+        with (
+            patch.object(bot, "TELEGRAM_CHAT_ID", "12345"),
+            patch.object(bot, "TELEGRAM_APPROVER_ID", "67890"),
+            patch.object(bot, "APPROVAL_TIMEOUT_SECONDS", 30),
+            patch.object(bot, "telegram_api", side_effect=fake_api),
+            patch.object(bot.time, "time", return_value=0),
+        ):
             decision = bot.wait_for_approval(
                 "job-1", 77, feedback_callback=feedback.append
             )
