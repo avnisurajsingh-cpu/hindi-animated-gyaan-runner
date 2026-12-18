@@ -20,6 +20,7 @@ from dataclasses import dataclass, field
 from typing import Any, Callable
 
 from agent_supervisor import AgentHealthRepairAgent
+from continuous_improvement import ContinuousImprovementEngine
 
 log = logging.getLogger("yt-finance-agents")
 
@@ -386,7 +387,18 @@ class SceneVisualAgent(Agent):
         """Return a sync provider wrapper that records each real scene-artwork handoff."""
         def bound(*args: Any, **kwargs: Any) -> Any:
             def generate_and_validate():
-                result = provider(*args, **kwargs)
+                call_args = list(args)
+                call_kwargs = dict(kwargs)
+                directives = [
+                    item["instruction"] for item in context.data.get("improvement_directives", [])
+                    if isinstance(item, dict) and "scene_visuals" in item.get("agents", [])
+                ]
+                if directives and call_args and isinstance(call_args[0], dict):
+                    scene = dict(call_args[0])
+                    original_prompt = str(scene.get("visual_prompt", "")).strip()
+                    scene["visual_prompt"] = original_prompt + "\n\nQUALITY IMPROVEMENT REQUIREMENTS:\n- " + "\n- ".join(directives)
+                    call_args[0] = scene
+                result = provider(*call_args, **call_kwargs)
                 if not isinstance(result, (tuple, list)) or len(result) != 2:
                     raise ValueError("Scene artwork provider must return (image, source)")
                 image, source = result
@@ -588,7 +600,8 @@ class AnalyticsAgent(Agent):
 class Orchestrator:
     """Runs specialist stages in order and records each hand-off/result."""
 
-    def __init__(self) -> None:
+    def __init__(self, improvement_history_path: str | None = None) -> None:
+        self.improvement = ContinuousImprovementEngine(improvement_history_path)
         self.competitor = CompetitorResearchAgent()
         self.topic = TopicStrategyAgent()
         self.script = ScriptwritingAgent()
@@ -614,6 +627,8 @@ class Orchestrator:
                 topic_fn: Callable[[dict], dict], script_fn: Callable[[dict], dict],
                 render_fn: Callable[[dict], Any], qc_fn: Callable[[Any], Any],
                 seo_fn: Callable[[dict], dict] | None = None) -> dict:
+        # Every run starts by loading the last run's evidence and accepted review feedback.
+        self.improvement.prepare(context)
         research = self.health.run(self.competitor, context, research_fn)
         context.data["competitor_research"] = research
         topic = self.health.run(self.topic, context, lambda: topic_fn(research))
