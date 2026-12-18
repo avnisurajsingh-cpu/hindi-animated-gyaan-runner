@@ -59,6 +59,9 @@ ISSUE_DIRECTIVES = {
 }
 
 AGENT_FAILURE_DIRECTIVES = {
+    "hindi_scriptwriter": "Rework the script stage around clear, accurate Hindi explanations, a stronger opening, non-repetitive scenes, and a concrete worked example.",
+    "seo_metadata": "Validate metadata accuracy and relevance; avoid unsupported claims, misleading hooks, and keyword stuffing.",
+    "topic_strategy": "Use previous topic-selection failures to choose a distinct, useful topic; do not repeat recent topics or copy competitor titles.",
     "scene_visuals": "Investigate the recorded artwork-provider failure and validate each generated image before render.",
     "voice_sound": "Investigate the recorded TTS/audio failure; validate the produced audio file and duration before muxing.",
     "video_editor": "Inspect the previous render failure and profile the failing stage; do not retry a non-idempotent render blindly.",
