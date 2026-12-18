@@ -2,7 +2,7 @@ name: Blender 3D stick-story prototype
 on:
   workflow_dispatch:
   push:
-    branches: [main, feat/animation-engine-integration, feat/continuous-quality-improvement]
+    branches: [main, feat/animation-engine-integration, feat/continuous-quality-improvement, feat/continuous-improvement-director]
     paths:
       - "scripts/blender_stick_story.py"
       - ".github/workflows/blender-stick-story.yml"
