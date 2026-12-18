@@ -439,6 +439,8 @@ def generate_script(topic_data, mode):
 Write a complete original Hindi YouTube finance education script.
 Topic: {topic_data['topic']}
 Angle: {topic_data.get('angle','')}
+Previous-run improvement requirements for this script:
+{chr(10).join('- ' + str(item) for item in topic_data.get('_quality_improvement_directives', []))}
 Format: {mode}; target spoken duration: {target}; create exactly {scene_count} scenes.
 Return ONLY valid JSON in this schema:
 {{
