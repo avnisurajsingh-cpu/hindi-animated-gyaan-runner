@@ -106,55 +106,61 @@ class ContinuousImprovementEngine:
         directives: list[dict[str, Any]] = []
         seen: set[str] = set()
 
-        feedback = previous.get("quality_feedback", {})
-        issues = feedback.get("issues", []) if isinstance(feedback, dict) else []
-        if not isinstance(issues, list):
-            issues = []
-        for issue in issues:
-            key = str(issue).strip().lower().replace("-", "_").replace(" ", "_")
-            spec = ISSUE_DIRECTIVES.get(key)
-            if spec and key not in seen:
-                directives.append({
-                    "issue": key,
-                    "agents": list(spec["agents"]),
-                    "instruction": spec["instruction"],
-                    "evidence": "explicit_human_review",
-                    "source_job_id": previous.get("job_id"),
-                })
-                seen.add(key)
+        # Keep unresolved feedback across intervening runs; a failed run must not
+        # erase the user's last visual/audio review. De-duplicate by issue/agent.
+        for source_record in records[-5:]:
+            feedback = source_record.get("quality_feedback", {})
+            issues = feedback.get("issues", []) if isinstance(feedback, dict) else []
+            if not isinstance(issues, list):
+                issues = []
+            for issue in issues:
+                key = str(issue).strip().lower().replace("-", "_").replace(" ", "_")
+                spec = ISSUE_DIRECTIVES.get(key)
+                if spec and key not in seen:
+                    directives.append({
+                        "issue": key,
+                        "agents": list(spec["agents"]),
+                        "instruction": spec["instruction"],
+                        "evidence": "explicit_human_review",
+                        "source_job_id": source_record.get("job_id"),
+                    })
+                    seen.add(key)
 
-        for stage in previous.get("agent_stages", []):
-            if not isinstance(stage, dict) or stage.get("status") != "failed":
-                continue
-            agent = str(stage.get("agent", ""))
-            instruction = AGENT_FAILURE_DIRECTIVES.get(agent)
-            key = "failure:" + agent
-            if instruction and key not in seen:
-                directives.append({
-                    "issue": key,
-                    "agents": [agent],
-                    "instruction": instruction,
-                    "evidence": "recorded_stage_failure",
-                    "source_job_id": previous.get("job_id"),
-                })
-                seen.add(key)
+            for stage in source_record.get("agent_stages", []):
+                if not isinstance(stage, dict) or stage.get("status") != "failed":
+                    continue
+                agent = str(stage.get("agent", ""))
+                instruction = AGENT_FAILURE_DIRECTIVES.get(agent)
+                key = "failure:" + agent
+                if instruction and key not in seen:
+                    directives.append({
+                        "issue": key,
+                        "agents": [agent],
+                        "instruction": instruction,
+                        "evidence": "recorded_stage_failure",
+                        "source_job_id": source_record.get("job_id"),
+                    })
+                    seen.add(key)
 
-        artwork_sources = previous.get("artwork_sources", [])
-        if isinstance(artwork_sources, list) and any(
-            "fallback" in str(source).lower() for source in artwork_sources
-        ):
-            directives.append({
-                "issue": "fallback_artwork_detected",
-                "agents": ["scene_visuals", "quality_control"],
-                "instruction": (
-                    "The prior render used fallback artwork. Attempt the configured "
-                    "primary scene-art provider first, record the actual provider "
-                    "for every scene, and flag fallback frames for visual review. "
-                    "Do not describe fallback artwork as AI-generated."
-                ),
-                "evidence": "recorded_artwork_source",
-                "source_job_id": previous.get("job_id"),
-            })
+            artwork_sources = source_record.get("artwork_sources", [])
+            if isinstance(artwork_sources, list) and any(
+                "fallback" in str(source).lower() for source in artwork_sources
+            ):
+                key = "fallback_artwork_detected"
+                if key not in seen:
+                    directives.append({
+                        "issue": key,
+                        "agents": ["scene_visuals", "quality_control"],
+                        "instruction": (
+                            "The prior render used fallback artwork. Attempt the configured "
+                            "primary scene-art provider first, record the actual provider "
+                            "for every scene, and flag fallback frames for visual review. "
+                            "Do not describe fallback artwork as AI-generated."
+                        ),
+                        "evidence": "recorded_artwork_source",
+                        "source_job_id": source_record.get("job_id"),
+                    })
+                    seen.add(key)
 
         context.data["improvement_memory"] = {
             "status": "loaded",
