@@ -633,9 +633,14 @@ class Orchestrator:
         context.data["competitor_research"] = research
         topic = self.health.run(self.topic, context, lambda: topic_fn(research))
         context.data["topic"] = topic
+        script_topic = dict(topic)
+        script_topic["_quality_improvement_directives"] = [
+            item["instruction"] for item in context.data.get("improvement_directives", [])
+            if isinstance(item, dict) and "hindi_scriptwriter" in item.get("agents", [])
+        ]
         script = self.health.run(
             self.script, context,
-            lambda: self.script.generate(topic, script_fn, context.mode),
+            lambda: self.script.generate(script_topic, script_fn, context.mode),
         )
         if seo_fn:
             script = self.health.run(self.seo, context, lambda: seo_fn(script))
