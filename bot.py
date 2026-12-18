@@ -1335,11 +1335,14 @@ def wait_for_approval(job_id, message_id, feedback_callback=None):
                         "text": "Unknown feedback category.",
                     })
                     continue
-                if feedback_callback:
-                    feedback_callback(issue)
+                saved = feedback_callback(issue) if feedback_callback else None
                 telegram_api("answerCallbackQuery", {
                     "callback_query_id": callback.get("id"),
-                    "text": "Feedback saved for the next production.",
+                    "text": (
+                        "Feedback saved for the next production."
+                        if saved is not False else
+                        "Feedback captured, but disk persistence failed; it will be retried at approval."
+                    ),
                 })
                 continue
 
@@ -1632,14 +1635,24 @@ async def main():
         save_job(job)
         log.info("Video sent to Telegram. Waiting for approval for up to %s seconds.", APPROVAL_TIMEOUT_SECONDS)
     
+        def capture_quality_feedback(issue):
+            feedback = context.data.setdefault("quality_feedback", {"issues": [], "notes": ""})
+            if issue not in feedback["issues"]:
+                feedback["issues"].append(issue)
+            job["quality_feedback"] = feedback
+            try:
+                job["quality_improvement"] = orchestrator.improvement.record_outcome(job, context)
+                save_job(job)
+                return True
+            except Exception:
+                log.exception("Could not persist Telegram quality feedback immediately")
+                return False
+
         decision = orchestrator.telegram.run(
             context,
             lambda: orchestrator.telegram.await_decision(
                 lambda: wait_for_approval(
-                    job_id, message_id,
-                    feedback_callback=lambda issue: context.data.setdefault(
-                        "quality_feedback", {"issues": [], "notes": ""}
-                    )["issues"].append(issue)
+                    job_id, message_id, feedback_callback=capture_quality_feedback
                 )
             ),
         )
