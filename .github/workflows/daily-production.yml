@@ -3,6 +3,10 @@ name: Daily Hindi Science Video Production
 on:
   schedule:
     - cron: "30 3 * * *" # 09:00 Asia/Kolkata
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/daily-production.yml"
   workflow_dispatch:
     inputs:
       video_mode:
@@ -72,7 +76,9 @@ jobs:
       - name: Select requested production mode
         run: |
           MODE="daily_batch"
-          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+          if [[ "${{ github.event_name }}" == "push" ]]; then
+            MODE="visual_pilot"
+          elif [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
             MODE="${{ inputs.video_mode }}"
           fi
           echo "VIDEO_MODE=$MODE" >> "$GITHUB_ENV"
