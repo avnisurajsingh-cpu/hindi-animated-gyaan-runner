@@ -17,7 +17,7 @@ permissions:
   contents: read
 
 # Validate each pushed commit against the latest private source; manual reruns remain available.
-# Regression gate: Short narration must pass the 80-96 word pre-TTS duration guard.\n# Latest patch: count Hindi narration words correctly before TTS and render.\n# Includes 95-word offline fallback and provider-specific Zhipu console retry tests.\n# Also exercise invalid-key cooldown, no-credit fallback and latest provider model registry.\n# Assert sanitized HTTP 401 classification as auth_invalid.\n# Test deterministic 95-word fallback when an LLM ignores the 80-96 word target.
+# Regression gate: Short narration must pass the 80-96 word pre-TTS duration guard.\n# Latest patch: count Hindi narration words correctly before TTS and render.\n# Includes 95-word offline fallback and provider-specific Zhipu console retry tests.\n# Also exercise invalid-key cooldown, no-credit fallback and latest provider model registry.\n# Assert sanitized HTTP 401 classification as auth_invalid.\n# Verify final Retry-After handling and current production source snapshot.\n# Test deterministic 95-word fallback when an LLM ignores the 80-96 word target.
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref_name }}
   cancel-in-progress: false
