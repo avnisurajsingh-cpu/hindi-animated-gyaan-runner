@@ -1,0 +1,52 @@
+{
+  "topics": [
+    {
+      "topic": "Emergency fund kya hota hai aur kitna hona chahiye",
+      "mode": "short",
+      "job_id": "607681347af1",
+      "selected_at_utc": "2026-12-15T12:03:16.822477+00:00",
+      "research_source": "rss_titles_dates_only",
+      "duplicate_check": "passed_fallback"
+    },
+    {
+      "topic": "Compounding ko simple example se samjhein",
+      "mode": "short",
+      "job_id": "99a8c92af03e",
+      "selected_at_utc": "2026-12-15T15:12:41.106369+00:00",
+      "research_source": "rss_titles_dates_only",
+      "duplicate_check": "passed_fallback"
+    },
+    {
+      "topic": "CTC vs In-Hand Salary: Salary Slip ke Hidden Deductions aur Smart Tax Structure",
+      "mode": "long",
+      "job_id": "bb0546d7b1e7",
+      "selected_at_utc": "2026-12-15T18:43:21.948280+00:00",
+      "research_source": "rss_titles_dates_only",
+      "duplicate_check": "passed"
+    },
+    {
+      "topic": "Credit Card Minimum Due Trap: ₹500 bachane ke chakkar me 40% interest ka nuksan",
+      "mode": "short",
+      "job_id": "9f6490d9ab74",
+      "selected_at_utc": "2026-12-16T04:08:54.873125+00:00",
+      "research_source": "rss_titles_dates_only",
+      "duplicate_check": "passed"
+    },
+    {
+      "topic": "Nominee vs Legal Heir: Aapke Bank Balance aur Mutual Funds Ka Asli Malik Kaun?",
+      "mode": "long",
+      "job_id": "d8a9820ed26a",
+      "selected_at_utc": "2026-12-16T08:26:38.473923+00:00",
+      "research_source": "rss_titles_dates_only",
+      "duplicate_check": "passed"
+    },
+    {
+      "topic": "छिपे हुए बैंक शुल्क: 5 ऐसे चार्ज जो आपकी बचत को चुपचाप घटाते हैं",
+      "mode": "short",
+      "job_id": "e8fe87292eca",
+      "selected_at_utc": "2026-12-16T14:18:07.909311+00:00",
+      "research_source": "rss_titles_dates_only",
+      "duplicate_check": "passed"
+    }
+  ]
+}
