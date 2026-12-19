@@ -13,6 +13,7 @@ on:
           - daily_batch
           - short
           - long
+          - visual_pilot
         default: daily_batch
 
 permissions:
@@ -102,6 +103,7 @@ jobs:
           fi
 
       - name: Validate Telegram approval credentials
+        if: env.VIDEO_MODE != 'visual_pilot'
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
@@ -125,7 +127,23 @@ jobs:
           IMAGE_GEN_API_KEY: ${{ secrets.IMAGE_GEN_API_KEY }}
         run: python scripts/smoke_ai_artwork.py
 
+      - name: Render real AI-artwork stickman visual pilot (no Telegram, no upload)
+        if: env.VIDEO_MODE == 'visual_pilot'
+        working-directory: private-source
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          FREELLM_PROVIDERS_JSON: ${{ secrets.FREELLM_PROVIDERS_JSON }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_IMAGE_MODEL: "@cf/black-forest-labs/flux-1-schnell"
+          IMAGE_GEN_URL: ${{ secrets.IMAGE_GEN_URL }}
+          IMAGE_GEN_API_KEY: ${{ secrets.IMAGE_GEN_API_KEY }}
+          ENABLE_YOUTUBE_UPLOAD: "false"
+          PYTHONUNBUFFERED: "1"
+        run: python -u scripts/render_reference_pilot.py
+
       - name: Render videos and wait for Telegram approval
+        if: env.VIDEO_MODE != 'visual_pilot'
         working-directory: private-source
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
