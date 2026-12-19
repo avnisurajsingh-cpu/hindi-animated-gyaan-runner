@@ -3,7 +3,6 @@ name: Python and video-render smoke tests
 on:
   push:
     branches: [main]
-  push:
   workflow_dispatch:
     inputs:
       private_source_ref:
