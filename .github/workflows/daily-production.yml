@@ -1,0 +1,158 @@
+name: Daily Hindi Science Video Production
+
+on:
+  schedule:
+    - cron: "30 3 * * *" # 09:00 Asia/Kolkata
+  workflow_dispatch:
+    inputs:
+      video_mode:
+        description: "Run the daily 2 Shorts + 2 Long batch, or one format"
+        required: true
+        type: choice
+        options:
+          - daily_batch
+          - short
+          - long
+        default: daily_batch
+
+permissions:
+  contents: write
+
+# Telegram getUpdates is a single shared stream; never run approval jobs in parallel.
+concurrency:
+  group: hindi-science-telegram-production
+  cancel-in-progress: false
+
+jobs:
+  produce:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: Checkout public runner repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - name: Checkout private production source
+        uses: actions/checkout@v4
+        with:
+          repository: avnisurajsingh-cpu/yt-finance-automation
+          ref: main
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: private-source/requirements.txt
+
+      - name: Install free system media tools and Hindi fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg espeak-ng fonts-noto-core
+          fc-cache -f
+
+      - name: Install application dependencies
+        working-directory: private-source
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Restore topic history without exposing private source
+        run: |
+          mkdir -p state private-source/data
+          if [ -f state/topic_history.json ]; then
+            cp state/topic_history.json private-source/data/topic_history.json
+          fi
+
+      - name: Select requested production mode
+        run: |
+          MODE="daily_batch"
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+            MODE="${{ inputs.video_mode }}"
+          fi
+          echo "VIDEO_MODE=$MODE" >> "$GITHUB_ENV"
+          echo "Selected production mode: $MODE"
+
+      - name: Validate free LLM provider configuration
+        working-directory: private-source
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          FREELLM_PROVIDERS_JSON: ${{ secrets.FREELLM_PROVIDERS_JSON }}
+        run: python scripts/check_llm_config.py
+
+      - name: Verify live FreeLLM provider connectivity
+        working-directory: private-source
+        env:
+          FREELLM_PROVIDERS_JSON: ${{ secrets.FREELLM_PROVIDERS_JSON }}
+        run: python scripts/check_freellm_live.py
+
+      - name: Validate artwork provider credentials
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          IMAGE_GEN_URL: ${{ secrets.IMAGE_GEN_URL }}
+        run: |
+          if [[ -z "$CLOUDFLARE_ACCOUNT_ID" || -z "$CLOUDFLARE_API_TOKEN" ]] && [[ -z "$IMAGE_GEN_URL" ]]; then
+            echo "::error::Add free artwork provider credentials to the public runner repository Actions secrets."
+            exit 1
+          fi
+
+      - name: Validate Telegram approval credentials
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_APPROVER_ID: ${{ secrets.TELEGRAM_APPROVER_ID }}
+        run: |
+          if [[ -z "$TELEGRAM_BOT_TOKEN" || -z "$TELEGRAM_CHAT_ID" || -z "$TELEGRAM_APPROVER_ID" ]]; then
+            echo "::error::Add Telegram bot token, chat ID and authorized approver ID to the public runner repository Actions secrets."
+            exit 1
+          fi
+
+      - name: Verify real offline Hindi TTS fallback
+        working-directory: private-source
+        run: python scripts/smoke_tts_fallback.py
+
+      - name: Render videos and wait for Telegram approval
+        working-directory: private-source
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          FREELLM_PROVIDERS_JSON: ${{ secrets.FREELLM_PROVIDERS_JSON }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_APPROVER_ID: ${{ secrets.TELEGRAM_APPROVER_ID }}
+          ENABLE_YOUTUBE_UPLOAD: "false"
+          YOUTUBE_PRIVACY: "private"
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_IMAGE_MODEL: "@cf/black-forest-labs/flux-1-schnell"
+          IMAGE_GEN_URL: ${{ secrets.IMAGE_GEN_URL }}
+          IMAGE_GEN_API_KEY: ${{ secrets.IMAGE_GEN_API_KEY }}
+          COMPETITOR_CHANNEL_IDS: ${{ vars.COMPETITOR_CHANNEL_IDS }}
+          YOUTUBE_DATA_API_KEY: ${{ secrets.YOUTUBE_DATA_API_KEY }}
+          APPROVAL_TIMEOUT_SECONDS: "3600"
+          PYTHONUNBUFFERED: "1"
+        run: |
+          if [[ "$VIDEO_MODE" == "daily_batch" ]]; then
+            python -u batch_runner.py
+          else
+            python -u bot.py
+          fi
+
+      - name: Persist non-sensitive topic history in runner state
+        if: always()
+        run: |
+          if [ -f private-source/data/topic_history.json ]; then
+            mkdir -p state
+            cp private-source/data/topic_history.json state/topic_history.json
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add state/topic_history.json
+            if ! git diff --cached --quiet; then
+              git commit -m "Update daily science topic history"
+              git push
+            fi
+          fi
