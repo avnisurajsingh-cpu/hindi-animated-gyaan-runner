@@ -84,44 +84,8 @@ jobs:
       - name: Verify live Hindi science and psychology competitor RSS feeds
         run: python scripts/live_topic_research_smoke.py
 
-      - name: Verify Hindi TTS fallback path
-        run: |
-          python - <<'PY'
-          import asyncio
-          import sys
-          import tempfile
-          import types
-          from pathlib import Path
-          import bot
-
-          class BrokenEdge:
-              def __init__(self, *args, **kwargs):
-                  pass
-              async def save(self, path):
-                  raise RuntimeError("simulated Edge TTS outage")
-
-          class FakeGoogleTTS:
-              def __init__(self, **kwargs):
-                  pass
-              def save(self, path):
-                  Path(path).write_bytes(b"fake-mp3-audio" * 200)
-
-          fake_gtts = types.ModuleType("gtts")
-          fake_gtts.gTTS = FakeGoogleTTS
-          original = bot.edge_tts.Communicate
-          bot.edge_tts.Communicate = BrokenEdge
-          sys.modules["gtts"] = fake_gtts
-          try:
-              with tempfile.TemporaryDirectory() as directory:
-                  output = Path(directory) / "fallback.mp3"
-                  asyncio.run(bot.generate_voice("नमस्ते", output))
-                  assert output.exists() and output.stat().st_size > 1024
-          finally:
-              bot.edge_tts.Communicate = original
-              sys.modules.pop("gtts", None)
-          print("Hindi TTS fallback path: OK")
-          PY
-
+      - name: Verify real offline Hindi TTS fallback
+        run: python scripts/smoke_tts_fallback.py
       - name: Render real Hindi stickman visual QA sample
         run: python scripts/render_visual_qa_sample.py
 
