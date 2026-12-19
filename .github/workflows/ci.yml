@@ -3,6 +3,12 @@ name: Python and video-render smoke tests
 on:
   push:
   workflow_dispatch:
+    inputs:
+      private_source_ref:
+        description: "Private source branch, tag or commit to validate"
+        required: true
+        type: string
+        default: main
   schedule:
     - cron: "30 2 * * *"
 
@@ -29,7 +35,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: avnisurajsingh-cpu/yt-finance-automation
-          ref: main
+          ref: ${{ inputs.private_source_ref || 'main' }}
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
