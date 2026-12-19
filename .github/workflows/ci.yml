@@ -67,7 +67,7 @@ jobs:
 
       - name: Compile and import the active 2D application
         run: |
-          python -m compileall -q bot.py agents.py stickman_engine.py tests
+          python -m compileall -q bot.py agents.py stickman_engine.py scripts tests
           python - <<'PY'
           import bot
           import stickman_engine
