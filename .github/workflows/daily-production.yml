@@ -72,6 +72,7 @@ jobs:
           python -m py_compile freellm_provider_registry.py freellm_fallback.py scripts/check_llm_config.py scripts/check_freellm_live.py
           python -m unittest discover -s tests -p "test_freellm_fallback.py" -v
           python -m unittest discover -s tests -p "test_llm_config.py" -v
+          python -m unittest discover -s tests -p "test_freellm_live_check.py" -v
 
       - name: Restore topic history without exposing private source
         run: |
