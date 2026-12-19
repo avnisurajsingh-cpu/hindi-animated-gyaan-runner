@@ -96,6 +96,7 @@ jobs:
         working-directory: private-source
         env:
           FREELLM_PROVIDERS_JSON: ${{ secrets.FREELLM_PROVIDERS_JSON }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: python scripts/check_freellm_live.py
 
       - name: Validate artwork provider credentials
