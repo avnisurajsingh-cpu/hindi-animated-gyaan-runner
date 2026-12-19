@@ -24,6 +24,7 @@ permissions:
   contents: write
 
 # Telegram getUpdates is a single shared stream; never run approval jobs in parallel.
+# Current revision must pass the Short narration duration gate and per-key HTTP diagnostic audit before visual-pilot rendering.
 concurrency:
   group: hindi-science-telegram-production
   cancel-in-progress: false
