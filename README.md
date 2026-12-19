@@ -23,3 +23,5 @@ This public repository is the execution copy for the HINDI ANIMATED GYAAN V2 pro
 
 ## Security
 All credentials must be supplied through repository Actions secrets. Never commit secret values or a populated local .env file.
+
+Visual QA now includes a regression test for six distinct consecutive science-scene compositions and phrase-sized Hindi captions. Each runner push validates the latest `main` snapshot from the private source repository.
