@@ -116,6 +116,15 @@ jobs:
         working-directory: private-source
         run: python scripts/smoke_tts_fallback.py
 
+      - name: Verify live AI scene artwork provider (no fallback allowed)
+        working-directory: private-source
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          IMAGE_GEN_URL: ${{ secrets.IMAGE_GEN_URL }}
+          IMAGE_GEN_API_KEY: ${{ secrets.IMAGE_GEN_API_KEY }}
+        run: python scripts/smoke_ai_artwork.py
+
       - name: Render videos and wait for Telegram approval
         working-directory: private-source
         env:
@@ -141,6 +150,22 @@ jobs:
           else
             python -u bot.py
           fi
+
+      - name: Preserve production videos, scripts and visual QA
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hindi-science-production-${{ github.run_id }}
+          path: |
+            private-source/output/*.mp4
+            private-source/output/*_script.json
+            private-source/output/*_thumbnail.jpg
+            private-source/visual-qa/ai-artwork-live-contact-sheet.jpg
+            private-source/visual-qa/ai-artwork-live-manifest.json
+            private-source/visual-qa/*_qa.json
+            private-source/visual-qa/*_contact_sheet.jpg
+          if-no-files-found: warn
+          retention-days: 7
 
       - name: Persist non-sensitive topic history in runner state
         if: always()
