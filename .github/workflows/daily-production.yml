@@ -69,7 +69,7 @@ jobs:
       - name: Test FreeLLM export parser and fallback rotation
         working-directory: private-source
         run: |
-          python -m py_compile freellm_provider_registry.py freellm_fallback.py scripts/check_llm_config.py scripts/check_freellm_live.py
+          python -m py_compile bot.py stickman_engine.py illustrated_scene.py freellm_provider_registry.py freellm_fallback.py scripts/check_llm_config.py scripts/check_freellm_live.py
           python -m unittest discover -s tests -p "test_freellm_fallback.py" -v
           python -m unittest discover -s tests -p "test_llm_config.py" -v
           python -m unittest discover -s tests -p "test_freellm_live_check.py" -v
