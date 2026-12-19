@@ -84,7 +84,7 @@ jobs:
           echo "VIDEO_MODE=$MODE" >> "$GITHUB_ENV"
           echo "Selected production mode: $MODE"
 
-      - name: Validate free LLM provider configuration
+      # FreeLLMAPI native keys[] export adapter + per-key live completion audit\n      - name: Validate free LLM provider configuration
         working-directory: private-source
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
