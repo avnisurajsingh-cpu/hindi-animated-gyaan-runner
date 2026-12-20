@@ -84,6 +84,7 @@ jobs:
           fi
 
       - name: Select requested production mode
+        id: select-mode
         run: |
           MODE="daily_batch"
           if [[ "${{ github.event_name }}" == "push" ]]; then
@@ -92,6 +93,7 @@ jobs:
             MODE="${{ inputs.video_mode }}"
           fi
           echo "VIDEO_MODE=$MODE" >> "$GITHUB_ENV"
+          echo "video_mode=$MODE" >> "$GITHUB_OUTPUT"
           echo "Selected production mode: $MODE"
 
       # FreeLLMAPI native keys[] export adapter + per-key live completion audit
@@ -196,7 +198,7 @@ jobs:
           fi
 
       - name: Preserve non-production AI visual pilot evidence
-        if: always() && env.VIDEO_MODE == 'visual_pilot'
+        if: always() && steps.select-mode.outputs.video_mode == 'visual_pilot'
         uses: actions/upload-artifact@v4
         with:
           name: scene-motion-visual-pilot-${{ github.run_id }}
