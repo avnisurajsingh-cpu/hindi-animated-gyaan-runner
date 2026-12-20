@@ -107,7 +107,7 @@ jobs:
 
       - name: Verify real offline Hindi TTS fallback
         run: python scripts/smoke_tts_fallback.py
-      - name: Render real Hindi scene-motion visual QA sample
+      - name: Render procedural renderer technical smoke sample (not visual acceptance)
         run: python scripts/render_visual_qa_sample.py
       - name: Validate AI scene artwork provider configuration
         env:
@@ -117,19 +117,19 @@ jobs:
           IMAGE_GEN_API_KEY: ${{ secrets.IMAGE_GEN_API_KEY }}
         run: python -c "import bot; assert bot.has_image_generation_config(), 'AI artwork credentials are missing'; print('AI_ARTWORK_CONFIG=PASS; live per-scene generation is verified by the production pilot')"
 
-      - name: Upload stickman visual QA video and contact sheet
+      - name: Upload procedural render smoke evidence
         uses: actions/upload-artifact@v4
         with:
-          name: stickman-visual-qa
+          name: procedural-render-smoke
           path: |
-            private-source/visual-qa/*.mp4
+            private-source/render-smoke/*.mp4
             private-source/visual-qa/contact-sheet.jpg
             private-source/visual-qa/frame_*.jpg
             private-source/visual-qa/*_thumbnail.jpg
             private-source/visual-qa/ai-artwork-live-contact-sheet.jpg
             private-source/visual-qa/ai-artwork-live-manifest.json
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 1
 
       - name: Record external artwork integration boundary
         run: |
