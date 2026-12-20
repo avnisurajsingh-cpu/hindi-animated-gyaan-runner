@@ -111,7 +111,7 @@ jobs:
       - name: Run unit, 11-agent integration and 2D animation tests
         run: python -m unittest discover -s tests -v
 
-      - name: Verify live Hindi science and psychology competitor RSS feeds
+      - name: Verify live Hindi finance education competitor RSS feeds
         run: python scripts/live_topic_research_smoke.py
 
       - name: Verify real offline Hindi TTS fallback
