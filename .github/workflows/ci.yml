@@ -99,6 +99,9 @@ jobs:
       - name: Verify FreeLLM JSON-mode compatibility fallback
         run: python -m unittest discover -s tests -p "test_freellm_fallback.py" -v
 
+      - name: Verify SVG visual-quality retry behavior
+        run: python -m unittest discover -s tests -p "test_ai_artwork_fallback.py" -v
+
       - name: Run unit, 11-agent integration and 2D animation tests
         run: python -m unittest discover -s tests -v
 
