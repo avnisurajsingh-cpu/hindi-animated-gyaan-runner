@@ -1,0 +1,317 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/schemas/parable-reel.schema.json",
+  "title": "Parable Reel Scene Specification",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "canvas",
+    "characters",
+    "scenes",
+    "audio_hygiene"
+  ],
+  "properties": {
+    "canvas": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "width",
+        "height",
+        "fps",
+        "transition_mode"
+      ],
+      "properties": {
+        "width": {
+          "const": 1080
+        },
+        "height": {
+          "const": 1920
+        },
+        "fps": {
+          "const": 30
+        },
+        "transition_mode": {
+          "const": "hard_cut"
+        },
+        "codec": {
+          "const": "h264"
+        },
+        "audio_codec": {
+          "const": "aac"
+        },
+        "pixel_format": {
+          "const": "yuv420p"
+        }
+      }
+    },
+    "characters": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "character_id",
+          "role",
+          "design_lock",
+          "anchor",
+          "micro_animations"
+        ],
+        "properties": {
+          "character_id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]+$"
+          },
+          "role": {
+            "enum": [
+              "grounded",
+              "ambitious_status"
+            ]
+          },
+          "design_lock": {
+            "type": "object",
+            "required": [
+              "silhouette",
+              "wardrobe",
+              "palette",
+              "scale",
+              "limb_topology"
+            ],
+            "properties": {
+              "silhouette": {
+                "type": "string"
+              },
+              "wardrobe": {
+                "type": "string"
+              },
+              "palette": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 4,
+                "items": {
+                  "type": "string"
+                }
+              },
+              "scale": {
+                "type": "number",
+                "minimum": 0.1,
+                "maximum": 1
+              },
+              "limb_topology": {
+                "const": "fixed_no_morph"
+              }
+            }
+          },
+          "anchor": {
+            "type": "object",
+            "required": [
+              "x",
+              "y",
+              "facing"
+            ],
+            "properties": {
+              "x": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "y": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "facing": {
+                "enum": [
+                  "left",
+                  "right",
+                  "camera"
+                ]
+              },
+              "head": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "items": {
+                  "type": "number"
+                }
+              },
+              "hands": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "items": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              },
+              "feet": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "items": {
+                  "type": "number"
+                }
+              }
+            }
+          },
+          "micro_animations": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "blink",
+                "small_nod",
+                "single_hand_gesture",
+                "mouth_open_close_cue"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "scenes": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "start_s",
+          "end_s",
+          "voice_id",
+          "narration",
+          "bg_prop_swap",
+          "captions_2_to_4_words",
+          "character_actions",
+          "transition"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^s[0-9]{2}$"
+          },
+          "start_s": {
+            "type": "number",
+            "minimum": 0
+          },
+          "end_s": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "voice_id": {
+            "type": "string",
+            "pattern": "^s[0-9]{2}_[a-z][a-z0-9_]*$"
+          },
+          "narration": {
+            "type": "string",
+            "minLength": 8
+          },
+          "bg_prop_swap": {
+            "type": "object",
+            "required": [
+              "background",
+              "props",
+              "prop_anchors"
+            ],
+            "properties": {
+              "background": {
+                "type": "string"
+              },
+              "props": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "prop_anchors": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              },
+              "locked_from_previous": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "captions_2_to_4_words": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 2
+            }
+          },
+          "character_actions": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "blink",
+                  "small_nod",
+                  "single_hand_gesture",
+                  "mouth_open_close_cue",
+                  "hold_pose",
+                  "absent"
+                ]
+              }
+            }
+          },
+          "transition": {
+            "const": "hard_cut"
+          }
+        }
+      }
+    },
+    "audio_hygiene": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sync",
+        "sfx_level",
+        "unique_voice_ids",
+        "ending_tag"
+      ],
+      "properties": {
+        "sync": {
+          "const": "narration_first"
+        },
+        "sfx_level": {
+          "enum": [
+            "quiet",
+            "very_quiet",
+            "none"
+          ]
+        },
+        "unique_voice_ids": {
+          "const": true
+        },
+        "ending_tag": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "no_abrupt_meme_whiplash": {
+          "const": true
+        }
+      }
+    }
+  }
+}
