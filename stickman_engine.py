@@ -258,6 +258,7 @@ def _caption_lines(draw, text, font, max_width, stroke_width=0):
 
 
 def _captioned_artwork_frame(enlarged, narration, t, duration, width, height, scene_index, scene=None):
+    """Apply camera motion and semantic Hindi caption beats in a safe area."""
     """Apply camera motion and a legible, isolated Hindi subtitle safe-area panel."""
     progress = min(1.0, max(0.0, float(t) / max(0.01, duration)))
     max_x, max_y = enlarged.width - width, enlarged.height - height
@@ -272,10 +273,19 @@ def _captioned_artwork_frame(enlarged, narration, t, duration, width, height, sc
 
     words = str(narration).split()
     if words:
-        group_size = 2
-        groups = max(1, math.ceil(len(words) / group_size))
-        active = min(groups - 1, int(progress * groups))
-        caption = " ".join(words[active * group_size:(active + 1) * group_size])
+        beats = scene.get("captions_2_to_4_words") if isinstance(scene, dict) else None
+        if beats:
+            beats = [str(x).strip() for x in beats if str(x).strip()]
+            if not beats or any(not 2 <= len(x.split()) <= 4 for x in beats):
+                raise ValueError("Parable captions must contain 2-4 words per beat")
+            active = min(len(beats) - 1, int(progress * len(beats)))
+            caption = beats[active]
+        else:
+            # Legacy profile: retain grouped narration captions.
+            group_size = 2
+            groups = max(1, math.ceil(len(words) / group_size))
+            active = min(groups - 1, int(progress * groups))
+            caption = " ".join(words[active * group_size:(active + 1) * group_size])
         draw = ImageDraw.Draw(frame)
         font_size = max(18, int(min(width, height) * 0.050))
         max_text_width = int(width * 0.86)
@@ -343,6 +353,45 @@ async def render_video(project, job_id, mode, voice_generator, work_dir, output_
     scenes = project.get("scenes") if isinstance(project, dict) else None
     if not isinstance(scenes, list) or not scenes:
         raise ValueError("project must contain a non-empty scenes list")
+    parable_profile = project.get("profile") == "parable_reel_v1"
+    if parable_profile:
+        if mode != "short":
+            raise ValueError("parable_reel_v1 is a vertical Short profile")
+        if not 6 <= len(scenes) <= 8:
+            raise ValueError("parable_reel_v1 requires 6-8 scenes")
+        voice_ids = []
+        expected_start = 0.0
+        for index, scene in enumerate(scenes):
+            if not isinstance(scene, dict):
+                raise ValueError(f"scene {index} must be an object")
+            voice_id = str(scene.get("voice_id", "")).strip()
+            if not voice_id:
+                raise ValueError(f"scene {index} is missing a unique voice_id")
+            voice_ids.append(voice_id)
+            if scene.get("transition") != "hard_cut":
+                raise ValueError(f"scene {index} must use hard_cut")
+            start, end = float(scene.get("start_s", -1)), float(scene.get("end_s", -1))
+            if abs(start - expected_start) > 0.01 or end <= start:
+                raise ValueError(f"scene {index} timing must be contiguous and positive")
+            expected_start = end
+            beats = scene.get("captions_2_to_4_words")
+            if not isinstance(beats, list) or not beats:
+                raise ValueError(f"scene {index} needs semantic caption beats")
+            if any(not 2 <= len(str(beat).split()) <= 4 for beat in beats):
+                raise ValueError(f"scene {index} captions must be 2-4 words")
+        if len(set(voice_ids)) != len(voice_ids):
+            raise ValueError("parable scene voice_id values must be unique")
+        if not 28.0 <= expected_start <= 32.0:
+            raise ValueError("parable reel scene timing must total 28-32 seconds")
+        characters = project.get("characters")
+        if not isinstance(characters, list) or not 1 <= len(characters) <= 2:
+            raise ValueError("parable reel requires one or two globally locked characters")
+        for character in characters:
+            anchor = character.get("anchor", {})
+            if not all(0.0 <= float(anchor.get(k, -1)) <= 1.0 for k in ("x", "y")):
+                raise ValueError("each parable character needs normalized locked x/y anchors")
+            if character.get("design_lock", {}).get("limb_topology") != "fixed_no_morph":
+                raise ValueError("character limb topology must be fixed_no_morph")
     for index, scene in enumerate(scenes):
         if not isinstance(scene, dict) or not str(scene.get("narration", "")).strip():
             raise ValueError(f"scene {index} must be an object with non-empty narration")
@@ -398,7 +447,8 @@ async def render_video(project, job_id, mode, voice_generator, work_dir, output_
             sources.append(str(source))
             camera_artwork = _prepare_camera_artwork(artwork, width, height)
 
-            audio_path = job_dir / f"scene_{i:02d}.mp3"
+            voice_slug = re.sub(r"[^a-zA-Z0-9_-]+", "_", str(scene.get("voice_id", f"scene_{i:02d}")))
+            audio_path = job_dir / f"{voice_slug}.mp3"
             await voice_generator(scene["narration"], audio_path)
             audio = AudioFileClip(str(audio_path))
             audios.append(audio)
@@ -436,18 +486,23 @@ async def render_video(project, job_id, mode, voice_generator, work_dir, output_
                 )
 
             clip = VideoClip(frame, duration=duration).set_audio(audio).set_fps(FPS)
-            clip = clip.crossfadein(0.22)
+            if not parable_profile:
+                clip = clip.crossfadein(0.22)
             clips.append(clip)
 
-        timeline_duration = composed_duration_seconds([clip.duration for clip in clips], 0.22)
+        overlap = 0.0 if parable_profile else 0.22
+        timeline_duration = composed_duration_seconds([clip.duration for clip in clips], overlap)
         if enforce_duration:
-            minimum, maximum = (35.0, 70.0) if mode == "short" else (300.0, 600.0)
+            minimum, maximum = ((28.0, 32.0) if parable_profile else
+                                ((35.0, 70.0) if mode == "short" else (300.0, 600.0)))
             if not minimum <= timeline_duration <= maximum:
                 raise ValueError(
                     f"{mode} narration timeline is {timeline_duration:.2f}s; "
                     f"expected {minimum:.0f}-{maximum:.0f}s. Adjust the script/TTS before encoding."
                 )
-        final = concatenate_videoclips(clips, method="compose", padding=-0.22)
+        final = concatenate_videoclips(
+            clips, method="compose", padding=0.0 if parable_profile else -0.22
+        )
         out = Path(output_dir) / f"{job_id}_{mode}.mp4"
         final.write_videofile(
             str(out), fps=FPS, codec="libx264", audio_codec="aac",
