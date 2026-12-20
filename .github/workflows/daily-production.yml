@@ -157,6 +157,7 @@ jobs:
 
       - name: Render real AI-artwork scene-motion pilot (no characters, Telegram or upload)
         if: env.VIDEO_MODE == 'visual_pilot'
+        timeout-minutes: 45
         working-directory: private-source
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
