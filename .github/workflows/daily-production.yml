@@ -85,12 +85,20 @@ jobs:
 
       - name: Select requested production mode
         id: select-mode
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          DISPATCH_VIDEO_MODE: ${{ inputs.video_mode || 'daily_batch' }}
+          COMMIT_MESSAGE: ${{ github.event.head_commit.message || '' }}
         run: |
           MODE="daily_batch"
-          if [[ "${{ github.event_name }}" == "push" ]]; then
-            MODE="visual_pilot"
-          elif [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
-            MODE="${{ inputs.video_mode }}"
+          if [[ "$EVENT_NAME" == "push" ]]; then
+            if [[ "$COMMIT_MESSAGE" == *"[run-daily-batch]"* ]]; then
+              MODE="daily_batch"
+            else
+              MODE="visual_pilot"
+            fi
+          elif [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
+            MODE="$DISPATCH_VIDEO_MODE"
           fi
           echo "VIDEO_MODE=$MODE" >> "$GITHUB_ENV"
           echo "video_mode=$MODE" >> "$GITHUB_OUTPUT"
