@@ -96,7 +96,7 @@ jobs:
       - name: Verify competitor RSS fallback after channel expansion
         run: python -m unittest discover -s tests -p "test_competitor_fallback.py" -v
 
-      - name: Verify FreeLLM JSON-mode compatibility fallback
+      - name: Verify latency-ranked FreeLLM rotation and JSON-mode fallback
         run: python -m unittest discover -s tests -p "test_freellm_fallback.py" -v
 
       - name: Verify SVG visual-quality retry behavior
