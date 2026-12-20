@@ -105,6 +105,9 @@ jobs:
       - name: Verify artwork quality failures do not trip provider circuit breaker
         run: python -m unittest discover -s tests -p "test_artwork_validation.py" -v
 
+      - name: Verify Hindi script grammar and visual-setting diversity
+        run: python -m unittest discover -s tests -p "test_script_generation.py" -v
+
       - name: Run unit, 11-agent integration and 2D animation tests
         run: python -m unittest discover -s tests -v
 
