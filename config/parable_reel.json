@@ -1,0 +1,80 @@
+{
+  "profile": "parable_reel_v1",
+  "canvas": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "codec": "h264",
+    "pixel_format": "yuv420p",
+    "aspect_ratio": "9:16",
+    "transition_mode": "hard_cut"
+  },
+  "timing": {
+    "target_duration_seconds": 30,
+    "min_duration_seconds": 28,
+    "max_duration_seconds": 32,
+    "scene_count": {
+      "min": 6,
+      "max": 8
+    },
+    "voice_sync": "narration_first"
+  },
+  "animation": {
+    "shape_morphing": false,
+    "character_redesign": false,
+    "limb_interpolation": false,
+    "pose_interpolation": false,
+    "between_scene_crossfade": false,
+    "between_scene_wipe": false,
+    "between_scene_zoom_transition": false,
+    "within_scene_motion": "micro_animation_only",
+    "character_anchor_lock": true,
+    "prop_anchor_lock": true,
+    "character_scale_lock": true
+  },
+  "characters": {
+    "max_roles": 2,
+    "identity_lock": "global_character_id",
+    "anchor_space": "normalized_0_to_1",
+    "micro_animations": [
+      "blink",
+      "small_nod",
+      "single_hand_gesture",
+      "mouth_open_close_cue"
+    ],
+    "no_detached_limbs": true
+  },
+  "captions": {
+    "min_words": 2,
+    "max_words": 4,
+    "merge_single_word_fillers": true,
+    "forbidden_standalone": [
+      "है।",
+      "है",
+      "था।",
+      "थी।",
+      "थे।",
+      "हूँ।",
+      "हैं।"
+    ],
+    "timing": "phrase_beats",
+    "max_lines": 2
+  },
+  "audio": {
+    "narration_priority": "first",
+    "sfx_max_gain": 0.12,
+    "music_optional": true,
+    "voice_id_unique_per_scene": true,
+    "forbid_reused_voice_ids": true
+  },
+  "export": {
+    "video_codec": "libx264",
+    "audio_codec": "aac",
+    "fps": 30,
+    "faststart": true
+  },
+  "approval": {
+    "telegram_required": true,
+    "youtube_public_upload": false
+  }
+}
