@@ -20,7 +20,7 @@ permissions:
 # CI must test the exact current production source after every source-repo update.
 # Include Short and Long narration gates, topic-preserving compression, Hindi angle matching and SVG visual QA.
 # Regression gate: Short narration must pass the 80-96 word pre-TTS duration guard.
-# Latest private source also bounds script-provider latency, tests task-specific priority, and pins Groq to current free GPT-OSS models.\n# Latest patch: count Hindi narration words correctly before TTS and render.\n# Includes 95-word offline fallback and provider-specific Zhipu console retry tests.\n# Also exercise invalid-key cooldown, no-credit fallback and latest provider model registry.\n# Assert sanitized HTTP 401 classification as auth_invalid.\n# Verify final Retry-After handling and current production source snapshot.\n# Test deterministic 95-word fallback when an LLM ignores the 80-96 word target.
+# Latest private source routes Short/Long duration fixes through the Hindi editor and keeps final word-count gates strict.\n# Latest patch: count Hindi narration words correctly before TTS and render.\n# Includes 95-word offline fallback and provider-specific Zhipu console retry tests.\n# Also exercise invalid-key cooldown, no-credit fallback and latest provider model registry.\n# Assert sanitized HTTP 401 classification as auth_invalid.\n# Verify final Retry-After handling and current production source snapshot.\n# Test deterministic 95-word fallback when an LLM ignores the 80-96 word target.
 # Re-run after fixing FreeLLM live-audit Python syntax in private source.
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref_name }}
