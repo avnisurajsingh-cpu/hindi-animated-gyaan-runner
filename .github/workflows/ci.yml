@@ -97,7 +97,7 @@ jobs:
 
       - name: Verify real offline Hindi TTS fallback
         run: python scripts/smoke_tts_fallback.py
-      - name: Render real Hindi stickman visual QA sample
+      - name: Render real Hindi scene-motion visual QA sample
         run: python scripts/render_visual_qa_sample.py
       - name: Validate AI scene artwork provider configuration
         env:
