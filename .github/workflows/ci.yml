@@ -99,7 +99,7 @@ jobs:
       - name: Verify latency-ranked FreeLLM rotation and JSON-mode fallback
         run: python -m unittest discover -s tests -p "test_freellm_fallback.py" -v
 
-      - name: Verify SVG visual-quality retry behavior
+      - name: Verify SVG visual-quality retry and contrast recovery
         run: python -m unittest discover -s tests -p "test_ai_artwork_fallback.py" -v
 
       - name: Verify artwork quality failures do not trip provider circuit breaker
