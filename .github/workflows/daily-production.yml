@@ -24,7 +24,7 @@ permissions:
   contents: write
 
 # Telegram getUpdates is a single shared stream; never run approval jobs in parallel.
-# Use the standard Hindi science explainer script, not the deprecated parable/puppet profile. Validate topic/angle alignment, refined stickman proportions and neutral 14-frame visual contact sheet. Current revision must pass duration and provider audits before visual-pilot rendering.\n# Re-render after bounded Short fallback and 14-scene contact-sheet QA fixes.\n# Latest patch: retry incomplete AI script scene lists (private commits d5ff343 and 3ececf3); rerun visual pilot.
+# Use the standard Hindi science explainer script, not the deprecated parable/puppet profile. Validate final AI-artwork pilot, topic/angle alignment and PIL contact sheet with explicit MoviePy import. Current revision must pass duration and provider audits before visual-pilot rendering.\n# Re-render after bounded Short fallback and 14-scene contact-sheet QA fixes.\n# Latest patch: retry incomplete AI script scene lists (private commits d5ff343 and 3ececf3); rerun visual pilot.
 concurrency:
   group: hindi-science-telegram-production
   # Replace stale visual pilots; a marked daily batch is never cancelled by later pushes.
