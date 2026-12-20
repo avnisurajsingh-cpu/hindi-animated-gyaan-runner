@@ -24,7 +24,7 @@ permissions:
   contents: write
 
 # Telegram getUpdates is a single shared stream; never run approval jobs in parallel.
-# Current revision must pass the Short narration duration gate and per-key HTTP diagnostic audit before visual-pilot rendering.\n# Re-render after bounded Short fallback and 14-scene contact-sheet QA fixes.\n# Latest patch: retry incomplete AI script scene lists (private commits d5ff343 and 3ececf3); rerun visual pilot.
+# Use the standard Hindi science explainer script, not the deprecated parable/puppet profile. Current revision must pass the Short narration duration gate and per-key HTTP diagnostic audit before visual-pilot rendering.\n# Re-render after bounded Short fallback and 14-scene contact-sheet QA fixes.\n# Latest patch: retry incomplete AI script scene lists (private commits d5ff343 and 3ececf3); rerun visual pilot.
 concurrency:
   group: hindi-science-telegram-production
   cancel-in-progress: false
@@ -169,7 +169,6 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           TELEGRAM_APPROVER_ID: ${{ secrets.TELEGRAM_APPROVER_ID }}
           ENABLE_YOUTUBE_UPLOAD: "false"
-          VIDEO_PROFILE: "parable_reel_v1"
           YOUTUBE_PRIVACY: "private"
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
