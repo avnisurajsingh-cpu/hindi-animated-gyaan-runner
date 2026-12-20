@@ -138,6 +138,10 @@ jobs:
       - name: Verify real offline Hindi TTS fallback
         working-directory: private-source
         run: python scripts/smoke_tts_fallback.py
+ 
+      - name: Enforce scene-only renderer contract
+        working-directory: private-source
+        run: python -c "import stickman_engine, illustrated_scene; assert not hasattr(stickman_engine, '_draw_person'); assert not hasattr(illustrated_scene, '_cartoon_person'); print('Scene-only renderer contract: PASS')"
 
       - name: Validate AI scene artwork provider configuration
         working-directory: private-source
