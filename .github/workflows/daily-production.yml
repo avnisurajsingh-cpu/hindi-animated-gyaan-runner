@@ -199,7 +199,7 @@ jobs:
             private-source/output/*_script.json
             private-source/output/*_thumbnail.jpg
             private-source/output/*_qa.json
-            private-source/output/*-contact-sheet.jpg
+            private-source/output/*contact-sheet.jpg
             private-source/visual-qa/ai-artwork-live-contact-sheet.jpg
             private-source/visual-qa/ai-artwork-live-manifest.json
             private-source/visual-qa/*_qa.json
