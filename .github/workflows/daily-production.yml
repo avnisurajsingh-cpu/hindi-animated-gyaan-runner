@@ -27,7 +27,8 @@ permissions:
 # Use the standard Hindi science explainer script, not the deprecated parable/puppet profile. Validate topic/angle alignment, refined stickman proportions and neutral 14-frame visual contact sheet. Current revision must pass duration and provider audits before visual-pilot rendering.\n# Re-render after bounded Short fallback and 14-scene contact-sheet QA fixes.\n# Latest patch: retry incomplete AI script scene lists (private commits d5ff343 and 3ececf3); rerun visual pilot.
 concurrency:
   group: hindi-science-telegram-production
-  cancel-in-progress: false
+  # Replace stale visual pilots; a marked daily batch is never cancelled by later pushes.
+  cancel-in-progress: ${{ github.event_name == 'push' && !contains(github.event.head_commit.message, '[run-daily-batch]') }}
 
 jobs:
   produce:
