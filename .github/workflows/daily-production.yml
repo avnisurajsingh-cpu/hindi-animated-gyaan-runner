@@ -24,7 +24,7 @@ permissions:
   contents: write
 
 # Telegram getUpdates is a single shared stream; never run approval jobs in parallel.
-# Current revision must pass the Short narration duration gate and per-key HTTP diagnostic audit before visual-pilot rendering.\n# Re-render after bounded Short fallback and 14-scene contact-sheet QA fixes.\n# Latest patch: count Hindi narration words correctly before TTS and render.
+# Current revision must pass the Short narration duration gate and per-key HTTP diagnostic audit before visual-pilot rendering.\n# Re-render after bounded Short fallback and 14-scene contact-sheet QA fixes.\n# Latest patch: bounded concurrent FreeLLM live audit (commit 3d5b69c); rerun visual pilot.
 concurrency:
   group: hindi-science-telegram-production
   cancel-in-progress: false
