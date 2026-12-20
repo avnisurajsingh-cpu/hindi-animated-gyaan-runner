@@ -126,9 +126,12 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           TELEGRAM_APPROVER_ID: ${{ secrets.TELEGRAM_APPROVER_ID }}
         run: |
-          if [[ -z "$TELEGRAM_BOT_TOKEN" || -z "$TELEGRAM_CHAT_ID" || -z "$TELEGRAM_APPROVER_ID" ]]; then
-            echo "::error::Add Telegram bot token, chat ID and authorized approver ID to the public runner repository Actions secrets."
+          if [[ -z "$TELEGRAM_BOT_TOKEN" || -z "$TELEGRAM_CHAT_ID" ]]; then
+            echo "::error::Add Telegram bot token and destination chat ID to the public runner repository Actions secrets."
             exit 1
+          fi
+          if [[ -z "$TELEGRAM_APPROVER_ID" ]]; then
+            echo "Approver ID will be auto-verified only if the destination is a private one-to-one Telegram chat; group/channel destinations still require TELEGRAM_APPROVER_ID."
           fi
 
       - name: Verify real offline Hindi TTS fallback
