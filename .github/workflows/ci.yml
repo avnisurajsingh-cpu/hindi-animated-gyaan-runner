@@ -18,7 +18,7 @@ permissions:
 
 # Validate each pushed commit against the latest private main source; manual reruns remain available.
 # CI must test the exact current production source after every source-repo update.
-# Include final topic/angle synchronization, safe short fallback, SVG repair, stickman proportions and neutral contact-sheet regressions.
+# Include topic-angle mismatch guard, script metadata sync, safe fallback, SVG repair, stickman and PIL contact-sheet regressions.
 # Regression gate: Short narration must pass the 80-96 word pre-TTS duration guard.\n# Latest patch: count Hindi narration words correctly before TTS and render.\n# Includes 95-word offline fallback and provider-specific Zhipu console retry tests.\n# Also exercise invalid-key cooldown, no-credit fallback and latest provider model registry.\n# Assert sanitized HTTP 401 classification as auth_invalid.\n# Verify final Retry-After handling and current production source snapshot.\n# Test deterministic 95-word fallback when an LLM ignores the 80-96 word target.
 # Re-run after fixing FreeLLM live-audit Python syntax in private source.
 concurrency:
