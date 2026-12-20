@@ -24,7 +24,7 @@ permissions:
   contents: write
 
 # Telegram getUpdates is a single shared stream; never run approval jobs in parallel.
-# Use the Hindi Finance Gyaan explainer profile. Validate live-provider cache, Short/Long word-count gates and final AI-artwork visual QA before production.\n# Re-render after bounded Short fallback, 14-scene QA, SVG contrast, Hindi editor and free-neuron budget fixes.\n# Latest patch: schema-aware FreeLLM rotation retries alternate providers when a response lacks the required scene list; rerun visual pilot.
+# Use the Hindi Finance Gyaan explainer profile. Validate live-provider cache, Short/Long word-count gates and final AI-artwork visual QA before production.\n# Re-render after bounded Short fallback, 14-scene QA, SVG contrast, Hindi editor and free-neuron budget fixes.\n# Latest patch: task-specific provider priority and scene-level word-count/grammar validators reject malformed scripts before rendering.
 concurrency:
   group: hindi-finance-telegram-production
   # Replace stale visual pilots; a marked daily batch is never cancelled by later pushes.
@@ -187,7 +187,6 @@ jobs:
           CLOUDFLARE_IMAGE_MODEL: "@cf/black-forest-labs/flux-1-schnell"
           IMAGE_GEN_URL: ${{ secrets.IMAGE_GEN_URL }}
           IMAGE_GEN_API_KEY: ${{ secrets.IMAGE_GEN_API_KEY }}
-          COMPETITOR_CHANNEL_IDS: ${{ vars.COMPETITOR_CHANNEL_IDS }}
           YOUTUBE_DATA_API_KEY: ${{ secrets.YOUTUBE_DATA_API_KEY }}
           APPROVAL_TIMEOUT_SECONDS: "3600"
           PYTHONUNBUFFERED: "1"
