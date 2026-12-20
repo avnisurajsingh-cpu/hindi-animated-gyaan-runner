@@ -133,8 +133,7 @@ jobs:
           name: procedural-render-smoke
           path: |
             private-source/render-smoke/*.mp4
-            private-source/visual-qa/contact-sheet.jpg
-            private-source/visual-qa/frame_*.jpg
+            private-source/render-smoke/*.jpg
             private-source/visual-qa/*_thumbnail.jpg
             private-source/visual-qa/ai-artwork-live-contact-sheet.jpg
             private-source/visual-qa/ai-artwork-live-manifest.json
