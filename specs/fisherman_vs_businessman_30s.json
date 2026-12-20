@@ -1,0 +1,396 @@
+{
+  "canvas": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "transition_mode": "hard_cut",
+    "codec": "h264",
+    "audio_codec": "aac",
+    "pixel_format": "yuv420p"
+  },
+  "characters": [
+    {
+      "character_id": "fisherman",
+      "role": "grounded",
+      "design_lock": {
+        "silhouette": "compact grounded adult silhouette; rounded head, simple continuous torso, two intact arms and two intact legs; no detached joints",
+        "wardrobe": "faded indigo shirt, sand-colour trousers, simple sandals, woven fishing hat",
+        "palette": [
+          "indigo",
+          "sand",
+          "weathered-brown"
+        ],
+        "scale": 0.34,
+        "limb_topology": "fixed_no_morph"
+      },
+      "anchor": {
+        "x": 0.31,
+        "y": 0.78,
+        "facing": "right",
+        "head": [
+          0.31,
+          0.52
+        ],
+        "hands": [
+          [
+            0.26,
+            0.65
+          ],
+          [
+            0.39,
+            0.65
+          ]
+        ],
+        "feet": [
+          0.27,
+          0.91
+        ]
+      },
+      "micro_animations": [
+        "blink",
+        "small_nod",
+        "single_hand_gesture",
+        "mouth_open_close_cue"
+      ]
+    },
+    {
+      "character_id": "businessman",
+      "role": "ambitious_status",
+      "design_lock": {
+        "silhouette": "tall upright adult silhouette; rounded head, tailored jacket outline, two intact arms and two intact legs; no detached joints",
+        "wardrobe": "charcoal suit, white shirt, burgundy tie, polished shoes, wristwatch",
+        "palette": [
+          "charcoal",
+          "white",
+          "burgundy",
+          "steel"
+        ],
+        "scale": 0.38,
+        "limb_topology": "fixed_no_morph"
+      },
+      "anchor": {
+        "x": 0.7,
+        "y": 0.78,
+        "facing": "left",
+        "head": [
+          0.7,
+          0.5
+        ],
+        "hands": [
+          [
+            0.64,
+            0.65
+          ],
+          [
+            0.76,
+            0.65
+          ]
+        ],
+        "feet": [
+          0.67,
+          0.91
+        ]
+      },
+      "micro_animations": [
+        "blink",
+        "small_nod",
+        "single_hand_gesture",
+        "mouth_open_close_cue"
+      ]
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s01",
+      "start_s": 0,
+      "end_s": 4.5,
+      "voice_id": "s01_hook",
+      "narration": "एक अमीर व्यापारी ने मछुआरे से पूछा, दिन भर में कितना कमाते हो?",
+      "bg_prop_swap": {
+        "background": "sunrise fishing village, calm sea, warm natural light, medium two-shot",
+        "props": [
+          "wooden fishing boat",
+          "coiled net",
+          "small basket of fish"
+        ],
+        "prop_anchors": {
+          "wooden_boat": [
+            0.08,
+            0.76
+          ],
+          "coiled_net": [
+            0.46,
+            0.82
+          ],
+          "fish_basket": [
+            0.43,
+            0.72
+          ]
+        },
+        "locked_from_previous": []
+      },
+      "captions_2_to_4_words": [
+        "अमीर व्यापारी",
+        "मछुआरे से पूछा",
+        "कितना कमाते हो"
+      ],
+      "character_actions": {
+        "fisherman": [
+          "hold_pose",
+          "blink"
+        ],
+        "businessman": [
+          "single_hand_gesture",
+          "mouth_open_close_cue"
+        ]
+      },
+      "transition": "hard_cut"
+    },
+    {
+      "id": "s02",
+      "start_s": 4.5,
+      "end_s": 9,
+      "voice_id": "s02_scale",
+      "narration": "मछुआरा बोला, जितनी जरूरत हो, उतनी मछली पकड़ लेता हूँ।",
+      "bg_prop_swap": {
+        "background": "same shoreline, closer medium shot, same sunrise direction",
+        "props": [
+          "wooden fishing boat",
+          "coiled net",
+          "small basket of fish"
+        ],
+        "prop_anchors": {
+          "wooden_boat": [
+            0.08,
+            0.76
+          ],
+          "coiled_net": [
+            0.46,
+            0.82
+          ],
+          "fish_basket": [
+            0.43,
+            0.72
+          ]
+        },
+        "locked_from_previous": [
+          "wooden fishing boat",
+          "coiled net",
+          "small basket of fish"
+        ]
+      },
+      "captions_2_to_4_words": [
+        "जितनी जरूरत",
+        "उतनी मछली"
+      ],
+      "character_actions": {
+        "fisherman": [
+          "small_nod",
+          "mouth_open_close_cue"
+        ],
+        "businessman": [
+          "hold_pose",
+          "blink"
+        ]
+      },
+      "transition": "hard_cut"
+    },
+    {
+      "id": "s03",
+      "start_s": 9,
+      "end_s": 13.5,
+      "voice_id": "s03_ambition",
+      "narration": "व्यापारी बोला, ज्यादा पकड़ो, नावें खरीदो, बड़ा कारोबार बनाओ।",
+      "bg_prop_swap": {
+        "background": "shoreline with imagined business opportunity implied through a simple paper sketch, not fantasy morph",
+        "props": [
+          "wooden boat",
+          "ledger",
+          "pencil"
+        ],
+        "prop_anchors": {
+          "wooden boat": [
+            0.08,
+            0.76
+          ],
+          "ledger": [
+            0.79,
+            0.7
+          ],
+          "pencil": [
+            0.85,
+            0.69
+          ]
+        },
+        "locked_from_previous": [
+          "fisherman character identity",
+          "businessman character identity"
+        ]
+      },
+      "captions_2_to_4_words": [
+        "ज्यादा मछली पकड़ो",
+        "नावें खरीदो",
+        "बड़ा कारोबार"
+      ],
+      "character_actions": {
+        "fisherman": [
+          "hold_pose"
+        ],
+        "businessman": [
+          "single_hand_gesture",
+          "mouth_open_close_cue"
+        ]
+      },
+      "transition": "hard_cut"
+    },
+    {
+      "id": "s04",
+      "start_s": 13.5,
+      "end_s": 18,
+      "voice_id": "s04_future",
+      "narration": "फिर कंपनी बेचकर आराम से जिंदगी बिताना।",
+      "bg_prop_swap": {
+        "background": "simple imagined future shown as a separate static cutaway of a neat coastal home, no transformation",
+        "props": [
+          "coastal home",
+          "hammock",
+          "tea cup"
+        ],
+        "prop_anchors": {
+          "coastal home": [
+            0.5,
+            0.61
+          ],
+          "hammock": [
+            0.71,
+            0.72
+          ],
+          "tea cup": [
+            0.3,
+            0.8
+          ]
+        },
+        "locked_from_previous": [
+          "character designs remain unchanged"
+        ]
+      },
+      "captions_2_to_4_words": [
+        "कंपनी बेचकर",
+        "आराम की जिंदगी"
+      ],
+      "character_actions": {
+        "fisherman": [
+          "blink",
+          "small_nod"
+        ],
+        "businessman": [
+          "single_hand_gesture"
+        ]
+      },
+      "transition": "hard_cut"
+    },
+    {
+      "id": "s05",
+      "start_s": 18,
+      "end_s": 23,
+      "voice_id": "s05_reveal",
+      "narration": "मछुआरा मुस्कुराया, मैं तो अभी परिवार के साथ यही करता हूँ।",
+      "bg_prop_swap": {
+        "background": "warm coastal home veranda at golden hour, family presence suggested with silhouettes in distant background only",
+        "props": [
+          "tea cups",
+          "fishing basket",
+          "wooden chair"
+        ],
+        "prop_anchors": {
+          "tea cups": [
+            0.42,
+            0.78
+          ],
+          "fishing basket": [
+            0.19,
+            0.8
+          ],
+          "wooden chair": [
+            0.72,
+            0.8
+          ]
+        },
+        "locked_from_previous": [
+          "fisherman character identity",
+          "same clothes and body proportions"
+        ]
+      },
+      "captions_2_to_4_words": [
+        "अभी परिवार संग",
+        "सुकून की जिंदगी"
+      ],
+      "character_actions": {
+        "fisherman": [
+          "small_nod",
+          "mouth_open_close_cue"
+        ],
+        "businessman": [
+          "hold_pose",
+          "blink"
+        ]
+      },
+      "transition": "hard_cut"
+    },
+    {
+      "id": "s06",
+      "start_s": 23,
+      "end_s": 30,
+      "voice_id": "s06_payoff",
+      "narration": "सीख यह है, सफलता सिर्फ ज्यादा पाने में नहीं, जीने में भी है।",
+      "bg_prop_swap": {
+        "background": "quiet ocean sunset, balanced wide composition, warm horizon",
+        "props": [
+          "moored fishing boat",
+          "folded net",
+          "setting sun"
+        ],
+        "prop_anchors": {
+          "moored fishing boat": [
+            0.12,
+            0.8
+          ],
+          "folded net": [
+            0.35,
+            0.83
+          ],
+          "setting sun": [
+            0.78,
+            0.25
+          ]
+        },
+        "locked_from_previous": [
+          "fisherman character identity",
+          "businessman character identity"
+        ]
+      },
+      "captions_2_to_4_words": [
+        "सफलता सिर्फ कमाई नहीं",
+        "जीना भी जरूरी"
+      ],
+      "character_actions": {
+        "fisherman": [
+          "hold_pose",
+          "blink"
+        ],
+        "businessman": [
+          "small_nod",
+          "hold_pose"
+        ]
+      },
+      "transition": "hard_cut"
+    }
+  ],
+  "audio_hygiene": {
+    "sync": "narration_first",
+    "sfx_level": "very_quiet",
+    "unique_voice_ids": true,
+    "ending_tag": "कभी-कभी मंज़िल से ज्यादा जरूरी सफर होता है।",
+    "no_abrupt_meme_whiplash": true
+  }
+}
