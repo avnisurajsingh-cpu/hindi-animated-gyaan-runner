@@ -195,23 +195,19 @@ jobs:
             python -u bot.py
           fi
 
-      - name: Preserve production videos, scripts and visual QA
-        if: always()
+      - name: Preserve non-production AI visual pilot evidence
+        if: always() && env.VIDEO_MODE == 'visual_pilot'
         uses: actions/upload-artifact@v4
         with:
-          name: hindi-science-production-${{ github.run_id }}
+          name: scene-motion-visual-pilot-${{ github.run_id }}
           path: |
-            private-source/output/*.mp4
-            private-source/output/*_script.json
-            private-source/output/*_thumbnail.jpg
-            private-source/output/*_qa.json
-            private-source/output/*contact-sheet.jpg
-            private-source/visual-qa/ai-artwork-live-contact-sheet.jpg
-            private-source/visual-qa/ai-artwork-live-manifest.json
-            private-source/visual-qa/*_qa.json
-            private-source/visual-qa/*_contact_sheet.jpg
+            private-source/output/reference-pilot-*.mp4
+            private-source/output/reference-pilot-*_script.json
+            private-source/output/reference-pilot-*_thumbnail.jpg
+            private-source/output/reference-pilot-*_qa.json
+            private-source/output/reference-pilot-*_contact-sheet.jpg
           if-no-files-found: warn
-          retention-days: 7
+          retention-days: 1
 
       - name: Persist non-sensitive topic history in runner state
         if: always()
