@@ -24,7 +24,7 @@ permissions:
   contents: write
 
 # Telegram getUpdates is a single shared stream; never run approval jobs in parallel.
-# Use the standard Hindi science explainer script, not the deprecated parable/puppet profile. Validate live-provider cache, Short/Long word-count gates and final AI-artwork visual QA. Current revision must pass duration and provider audits before visual-pilot rendering.\n# Re-render after bounded Short fallback and 14-scene contact-sheet QA fixes.\n# Latest patch: retry incomplete AI script scene lists (private commits d5ff343 and 3ececf3); rerun visual pilot.
+# Use the standard Hindi science explainer script, not the removed character/puppet profile. Validate live-provider cache, Short/Long word-count gates and final AI-artwork visual QA. Current revision must pass duration and provider audits before visual-pilot rendering.\n# Re-render after bounded Short fallback and 14-scene contact-sheet QA fixes.\n# Latest patch: retry incomplete AI script scene lists (private commits d5ff343 and 3ececf3); rerun visual pilot.
 concurrency:
   group: hindi-science-telegram-production
   # Replace stale visual pilots; a marked daily batch is never cancelled by later pushes.
@@ -148,7 +148,7 @@ jobs:
           IMAGE_GEN_API_KEY: ${{ secrets.IMAGE_GEN_API_KEY }}
         run: python -c "import bot; assert bot.has_image_generation_config(), 'AI artwork credentials are missing'; print('AI_ARTWORK_CONFIG=PASS; live per-scene generation is verified by the production pilot')"
 
-      - name: Render real AI-artwork stickman visual pilot (no Telegram, no upload)
+      - name: Render real AI-artwork scene-motion pilot (no characters, Telegram or upload)
         if: env.VIDEO_MODE == 'visual_pilot'
         working-directory: private-source
         env:
