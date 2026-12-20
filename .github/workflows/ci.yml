@@ -85,9 +85,10 @@ jobs:
 
       - name: Verify non-character scene motion contract
         run: python -m unittest discover -s tests -p "test_scene_motion_contract.py" -v
- 
+
       - name: Verify no legacy character renderer remains
-        run: python -c "import stickman_engine, illustrated_scene; assert not hasattr(stickman_engine, '_draw_person'); assert not hasattr(illustrated_scene, '_cartoon_person'); print('No character renderer in production modules: PASS')"
+        run: |
+          python -c 'import stickman_engine, illustrated_scene; assert not hasattr(stickman_engine, "_draw_person"); assert not hasattr(illustrated_scene, "_cartoon_person"); print("No character renderer in production modules PASS")'
 
       - name: Verify AI artwork validation and contrast recovery
         run: python -m unittest discover -s tests -p "test_artwork_validation.py" -v
