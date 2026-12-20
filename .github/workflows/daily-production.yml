@@ -24,7 +24,7 @@ permissions:
   contents: write
 
 # Telegram getUpdates is a single shared stream; never run approval jobs in parallel.
-# Use the standard Hindi science explainer script, not the deprecated parable/puppet profile. Circuit-break Cloudflare 429s/timeouts and route scenes to FreeLLM SVG. Current revision must pass duration and provider audits before visual-pilot rendering.\n# Re-render after bounded Short fallback and 14-scene contact-sheet QA fixes.\n# Latest patch: retry incomplete AI script scene lists (private commits d5ff343 and 3ececf3); rerun visual pilot.
+# Use the standard Hindi science explainer script, not the deprecated parable/puppet profile. Prefer sanitized FreeLLM SVG environment plates; Cloudflare is a fallback only, with per-render circuit breaker. Current revision must pass duration and provider audits before visual-pilot rendering.\n# Re-render after bounded Short fallback and 14-scene contact-sheet QA fixes.\n# Latest patch: retry incomplete AI script scene lists (private commits d5ff343 and 3ececf3); rerun visual pilot.
 concurrency:
   group: hindi-science-telegram-production
   cancel-in-progress: false
