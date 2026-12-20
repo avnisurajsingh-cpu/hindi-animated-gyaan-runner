@@ -1,4 +1,4 @@
-name: Daily Hindi Science Video Production
+name: Daily Hindi Finance Gyaan Video Production
 
 on:
   schedule:
@@ -24,9 +24,9 @@ permissions:
   contents: write
 
 # Telegram getUpdates is a single shared stream; never run approval jobs in parallel.
-# Use the standard Hindi science explainer script, not the removed character/puppet profile. Validate live-provider cache, Short/Long word-count gates and final AI-artwork visual QA. Current revision must pass duration and provider audits before visual-pilot rendering.\n# Re-render after bounded Short fallback, 14-scene QA, SVG contrast, Hindi editor and free-neuron budget fixes.\n# Latest patch: retry incomplete AI script scene lists (private commits d5ff343 and 3ececf3); rerun visual pilot.
+# Use the Hindi Finance Gyaan explainer profile. Validate live-provider cache, Short/Long word-count gates and final AI-artwork visual QA before production.\n# Re-render after bounded Short fallback, 14-scene QA, SVG contrast, Hindi editor and free-neuron budget fixes.\n# Latest patch: schema-aware FreeLLM rotation retries alternate providers when a response lacks the required scene list; rerun visual pilot.
 concurrency:
-  group: hindi-science-telegram-production
+  group: hindi-finance-telegram-production
   # Replace stale visual pilots; a marked daily batch is never cancelled by later pushes.
   cancel-in-progress: ${{ github.event_name == 'push' && !contains(github.event.head_commit.message, '[run-daily-batch]') }}
 
@@ -222,7 +222,7 @@ jobs:
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add state/topic_history.json
             if ! git diff --cached --quiet; then
-              git commit -m "Update daily science topic history"
+              git commit -m "Update daily finance topic history"
               git push
             fi
           fi
