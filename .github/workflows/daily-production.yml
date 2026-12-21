@@ -1,7 +1,7 @@
 name: Daily Hindi Finance Gyaan Video Production
 
 # Public runner execution is the production compute host; private repo remains source-of-truth.
-# Migration validation: push-triggered runs are visual_pilot only and cannot upload.\n# Retry after restoring the tested Groq preferred-model fallback candidates.
+# Migration validation: push-triggered runs are visual_pilot only and cannot upload.\n# Validate current private source: dynamic Groq discovery + Telegram approval enforcement.
 on:
   schedule:
     - cron: "30 3 * * *" # 09:00 Asia/Kolkata
