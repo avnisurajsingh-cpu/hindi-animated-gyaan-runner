@@ -25,3 +25,6 @@ This public repository is the execution copy for the HINDI ANIMATED GYAAN V2 pro
 All credentials must be supplied through repository Actions secrets. Never commit secret values or a populated local .env file.
 
 Visual QA now includes a regression test for six distinct consecutive finance-scene compositions and phrase-sized Hindi captions. Each runner push validates the latest `main` snapshot from the private source repository. The private source now validates the requested script schema at the provider level so malformed JSON payloads fail over to the next live FreeLLM provider.
+
+
+Production QA evidence is retained only after explicit Telegram approval.
