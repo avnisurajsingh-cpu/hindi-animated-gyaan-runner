@@ -12,13 +12,12 @@ on:
   workflow_dispatch:
     inputs:
       video_mode:
-        description: "Run the daily 2 Shorts + 2 Long batch, or one format"
+        description: "Run exactly two Shorts, one Short sample, or a visual pilot"
         required: true
         type: choice
         options:
           - daily_batch
           - short
-          - long
           - visual_pilot
         default: daily_batch
 
@@ -26,7 +25,7 @@ permissions:
   contents: write
 
 # Telegram getUpdates is a single shared stream; never run approval jobs in parallel.
-# Use the Hindi Finance Gyaan explainer profile. Validate live-provider cache, Short/Long word-count gates and final AI-artwork visual QA before production.\n# Re-render after bounded Short fallback, 14-scene QA, SVG contrast, Hindi editor and free-neuron budget fixes.\n# Latest patch: three-pass editor rotates fast providers and fixes final Short word count plus complete closing sentence.
+# Production target: exactly two Shorts per daily batch. Long videos remain paused.\n# Re-render after bounded Short fallback, 14-scene QA, SVG contrast, Hindi editor and free-neuron budget fixes.\n# Latest patch: three-pass editor rotates fast providers and fixes final Short word count plus complete closing sentence.
 # Migration retest: Groq uses live /models discovery; regression test now validates dynamic catalog results.
 concurrency:
   group: hindi-finance-telegram-production
@@ -99,6 +98,8 @@ jobs:
           if [[ "$EVENT_NAME" == "push" ]]; then
             if [[ "$COMMIT_MESSAGE" == *"[run-daily-batch]"* ]]; then
               MODE="daily_batch"
+            elif [[ "$COMMIT_MESSAGE" == *"[run-one-short]"* ]]; then
+              MODE="short"
             else
               MODE="visual_pilot"
             fi
