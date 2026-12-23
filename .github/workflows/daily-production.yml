@@ -233,6 +233,21 @@ jobs:
             python -u bot.py
           fi
 
+      - name: Preserve production video and visual QA evidence
+        if: always() && steps.select-mode.outputs.video_mode != 'visual_pilot'
+        uses: actions/upload-artifact@v4
+        with:
+          name: production-short-evidence-${{ github.run_id }}
+          path: |
+            private-source/output/*.mp4
+            private-source/output/*_script.json
+            private-source/output/*_thumbnail.jpg
+            private-source/output/*_contact_sheet.jpg
+            private-source/output/*_qa.json
+            private-source/data/last_job.json
+          if-no-files-found: warn
+          retention-days: 1
+
       - name: Preserve non-production AI visual pilot evidence
         if: always() && steps.select-mode.outputs.video_mode == 'visual_pilot'
         uses: actions/upload-artifact@v4
