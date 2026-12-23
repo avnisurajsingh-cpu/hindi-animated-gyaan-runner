@@ -233,8 +233,28 @@ jobs:
             python -u bot.py
           fi
 
-      - name: Preserve production video and visual QA evidence
+      - name: Check Telegram approval before sharing production artifacts
+        id: artifact-approval
         if: always() && steps.select-mode.outputs.video_mode != 'visual_pilot'
+        working-directory: private-source
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          try:
+              job = json.loads(Path("data/last_job.json").read_text(encoding="utf-8"))
+          except (OSError, ValueError, TypeError):
+              job = {}
+          approved = job.get("status") == "approved"
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write("approved=" + str(approved).lower() + "\\n")
+          print("Production artifact sharing: " + ("APPROVED" if approved else "BLOCKED"))
+          PY
+
+      - name: Preserve approved production video and visual QA evidence
+        if: always() && steps.artifact-approval.outputs.approved == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: production-short-evidence-${{ github.run_id }}
