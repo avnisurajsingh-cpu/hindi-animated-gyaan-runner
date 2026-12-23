@@ -1,7 +1,7 @@
 name: Daily Hindi Finance Gyaan Video Production
 
 # Public runner execution is the production compute host; private repo remains source-of-truth.
-# Migration validation: push-triggered runs are visual_pilot only and cannot upload.\n# Validate current private source: dynamic Groq discovery + Telegram approval enforcement.
+# Pushes default to visual_pilot; explicit [run-one-short] and [run-daily-batch] markers select production.\n# Validate current private source: dynamic Groq discovery + Telegram approval enforcement.
 on:
   schedule:
     - cron: "30 3 * * *" # 09:00 Asia/Kolkata
@@ -29,8 +29,8 @@ permissions:
 # Migration retest: Groq uses live /models discovery; regression test now validates dynamic catalog results.
 concurrency:
   group: hindi-finance-telegram-production
-  # Replace stale visual pilots; a marked daily batch is never cancelled by later pushes.
-  cancel-in-progress: ${{ github.event_name == 'push' && !contains(github.event.head_commit.message, '[run-daily-batch]') }}
+  # Telegram getUpdates is shared; queue runs instead of cancelling active production or approval.
+  cancel-in-progress: false
 
 jobs:
   produce:
