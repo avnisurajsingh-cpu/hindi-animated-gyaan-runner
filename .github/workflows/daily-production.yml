@@ -249,7 +249,7 @@ jobs:
               job = {}
           approved = job.get("status") == "approved"
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
-              output.write("approved=" + str(approved).lower() + "\\n")
+              output.write("approved=" + str(approved).lower() + "\n")
           print("Production artifact sharing: " + ("APPROVED" if approved else "BLOCKED"))
           PY
 
