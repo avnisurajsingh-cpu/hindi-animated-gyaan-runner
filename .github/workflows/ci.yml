@@ -24,6 +24,7 @@ permissions:
 # Latest patch: verify dynamic Groq /models discovery rather than pinned preferred model IDs.
 # Re-run after fixing FreeLLM live-audit Python syntax in private source.
 # 2026-12-23: revalidate current private source after scene-count syntax repair.
+# Regression retest: zero-based first-scene raster artwork palette/composition variation fix.
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref_name }}
   cancel-in-progress: false
