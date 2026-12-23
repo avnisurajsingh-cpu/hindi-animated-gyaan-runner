@@ -1,7 +1,7 @@
 name: Daily Hindi Finance Gyaan Video Production
 
 # Public runner execution is the production compute host; private repo remains source-of-truth.
-# Migration validation: push-triggered runs are visual_pilot only and cannot upload.\n# Validate current private source: dynamic Groq discovery + Telegram approval enforcement.
+# Pushes default to visual_pilot; explicit [run-one-short] and [run-daily-batch] markers select production.\n# Validate current private source: dynamic Groq discovery + Telegram approval enforcement.
 on:
   schedule:
     - cron: "30 3 * * *" # 09:00 Asia/Kolkata
@@ -29,8 +29,8 @@ permissions:
 # Migration retest: Groq uses live /models discovery; regression test now validates dynamic catalog results.
 concurrency:
   group: hindi-finance-telegram-production
-  # Replace stale visual pilots; a marked daily batch is never cancelled by later pushes.
-  cancel-in-progress: ${{ github.event_name == 'push' && !contains(github.event.head_commit.message, '[run-daily-batch]') }}
+  # Telegram getUpdates is shared; queue runs instead of cancelling active production or approval.
+  cancel-in-progress: false
 
 jobs:
   produce:
@@ -232,6 +232,41 @@ jobs:
           else
             python -u bot.py
           fi
+
+      - name: Check Telegram approval before sharing production artifacts
+        id: artifact-approval
+        if: always() && steps.select-mode.outputs.video_mode != 'visual_pilot'
+        working-directory: private-source
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          try:
+              job = json.loads(Path("data/last_job.json").read_text(encoding="utf-8"))
+          except (OSError, ValueError, TypeError):
+              job = {}
+          approved = job.get("status") == "approved"
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write("approved=" + str(approved).lower() + "\n")
+          print("Production artifact sharing: " + ("APPROVED" if approved else "BLOCKED"))
+          PY
+
+      - name: Preserve approved production video and visual QA evidence
+        if: always() && steps.artifact-approval.outputs.approved == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: production-short-evidence-${{ github.run_id }}
+          path: |
+            private-source/output/*.mp4
+            private-source/output/*_script.json
+            private-source/output/*_thumbnail.jpg
+            private-source/output/*_contact_sheet.jpg
+            private-source/output/*_qa.json
+            private-source/data/last_job.json
+          if-no-files-found: warn
+          retention-days: 1
 
       - name: Preserve non-production AI visual pilot evidence
         if: always() && steps.select-mode.outputs.video_mode == 'visual_pilot'
