@@ -25,7 +25,7 @@ permissions:
 # Re-run after fixing FreeLLM live-audit Python syntax in private source.
 # 2026-12-23: revalidate current private source after scene-count syntax repair.
 # Regression retest: zero-based first-scene raster artwork palette/composition variation fix.
-# Retest: strict Hindi editorial content validation now rejects bad provider output before acceptance.
+# Regression: structurally valid Hindi drafts enter iterative repair; final narration and scene QA remain strict.
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref_name }}
   cancel-in-progress: false
