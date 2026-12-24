@@ -26,6 +26,7 @@ permissions:
 # 2026-12-23: revalidate current private source after scene-count syntax repair.
 # Regression retest: zero-based first-scene raster artwork palette/composition variation fix.
 # Regression: structurally valid Hindi drafts enter iterative repair; final narration and scene QA remain strict.
+# Regression: explicit bounded output-token budgets prevent free-provider script edits from truncating.
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref_name }}
   cancel-in-progress: false
