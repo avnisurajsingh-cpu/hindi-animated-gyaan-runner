@@ -27,6 +27,7 @@ permissions:
 # Regression retest: zero-based first-scene raster artwork palette/composition variation fix.
 # Regression: structurally valid Hindi drafts enter iterative repair; final narration and scene QA remain strict.
 # Regression: explicit bounded output-token budgets prevent free-provider script edits from truncating.
+# Retest current Cloudflare Workers AI model and exclude Google TTS/audio models from text rotation.
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref_name }}
   cancel-in-progress: false
