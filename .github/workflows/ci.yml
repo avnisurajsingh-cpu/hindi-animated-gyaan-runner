@@ -140,7 +140,7 @@ jobs:
       - name: Run unit, 11-agent integration and 2D animation tests
         run: python -m unittest discover -s tests -v
 
-      - name: Verify live Hindi finance education competitor RSS feeds
+      - name: Verify live Hindi Gyaan, psychology, business and animation competitor RSS feeds
         run: python scripts/live_topic_research_smoke.py
 
       - name: Verify real offline Hindi TTS fallback
@@ -209,3 +209,5 @@ jobs:
 # Retest private-source offline finance Short editorial fallback after FreeLLM schema outages.
 
 # Retest offline Hindi fallback complete-sentence repair from private source commit d8bbdbc5e8728aeaad8477cf3517c191fa6a63e9.
+
+# Re-run full CI against four-niche source migration and refreshed regression tests.
