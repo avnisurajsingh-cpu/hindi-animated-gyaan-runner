@@ -3,7 +3,8 @@ name: Daily Hindi Finance Gyaan Video Production
 # Public runner execution is the production compute host; private repo remains source-of-truth.
 # One-Short production verification uses the strict Hindi editor validator from private source.
 # Pushes default to visual_pilot; explicit [run-one-short] and [run-daily-batch] markers select production.
-# Targeted Hindi scene repair is being verified in a supervised one-Short production run.\n# Validate current private source: dynamic Groq discovery + Telegram approval enforcement.
+# Targeted Hindi scene repair is being verified in a supervised one-Short production run.
+# Regression assertion corrected to compare complete scene numbers, not numeric prefixes.\n# Validate current private source: dynamic Groq discovery + Telegram approval enforcement.
 on:
   schedule:
     - cron: "30 3 * * *" # 09:00 Asia/Kolkata
