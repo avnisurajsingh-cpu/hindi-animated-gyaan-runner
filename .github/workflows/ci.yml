@@ -30,6 +30,7 @@ permissions:
 # Retest current Cloudflare Workers AI model and exclude Google TTS/audio models from text rotation.
 # 2026-12-25: use account-scoped Cloudflare text-model discovery and prioritize live-verified FreeLLM providers.
 # 2026-12-25: verify strict active-pool filtering for fresh FreeLLM live audits.
+# Retest corrected latency-order assertions for the complete verified FreeLLM pool.
 # Retest registry assertion after removing retired Cloudflare model pin.
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref_name }}
