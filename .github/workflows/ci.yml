@@ -207,3 +207,5 @@ jobs:
 # Regression check: reject out-of-range Hindi narration before applying targeted scene repairs.
 
 # Retest private-source offline finance Short editorial fallback after FreeLLM schema outages.
+
+# Retest offline Hindi fallback complete-sentence repair from private source commit d8bbdbc5e8728aeaad8477cf3517c191fa6a63e9.
