@@ -29,6 +29,7 @@ permissions:
 # Regression: explicit bounded output-token budgets prevent free-provider script edits from truncating.
 # Retest current Cloudflare Workers AI model and exclude Google TTS/audio models from text rotation.
 # 2026-12-25: use account-scoped Cloudflare text-model discovery and prioritize live-verified FreeLLM providers.
+# 2026-12-25: verify strict active-pool filtering for fresh FreeLLM live audits.
 # Retest registry assertion after removing retired Cloudflare model pin.
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref_name }}
