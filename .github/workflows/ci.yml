@@ -108,6 +108,24 @@ jobs:
       - name: Verify latency-ranked FreeLLM rotation and JSON-mode fallback
         run: python -m unittest discover -s tests -p "test_freellm_fallback.py" -v
 
+      - name: Live-audit FreeLLM provider pool without exposing credentials
+        env:
+          FREELLM_PROVIDERS_JSON: ${{ secrets.FREELLM_PROVIDERS_JSON }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          FREELLM_AUDIT_TIMEOUT_SECONDS: "60"
+        run: |
+          python scripts/check_freellm_live.py
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          audit = json.loads(Path("output/freellm_live_audit.json").read_text(encoding="utf-8"))
+          providers = audit.get("providers", {})
+          platforms = {name.split(":", 1)[0] for name in providers}
+          print(f"FreeLLM live verified: {len(providers)} keys across {len(platforms)} platforms")
+          if len(platforms) < 3:
+              raise SystemExit("FreeLLM redundancy gate failed: fewer than 3 distinct live platforms")
+          PY
+
       - name: Verify SVG visual-quality retry, FLUX schema and free-quota guard
         run: python -m unittest discover -s tests -p "test_ai_artwork_fallback.py" -v
 
