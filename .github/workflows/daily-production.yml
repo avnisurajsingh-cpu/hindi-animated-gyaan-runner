@@ -346,4 +346,4 @@ jobs:
           fi
 
 # Manual supervised run: one Short only; Telegram approval remains mandatory and YouTube upload is disabled.
-# [run-one-short] retry after strict Hindi editor validator CI passed.
+# [run-one-short] supervised one-Short render; public YouTube upload occurs only after Telegram APPROVE.
