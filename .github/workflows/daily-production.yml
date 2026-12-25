@@ -4,6 +4,7 @@ name: Daily Hindi Finance Gyaan Video Production
 # One-Short production verification uses the strict Hindi editor validator from private source.
 # Pushes default to visual_pilot; explicit [run-one-short] and [run-daily-batch] markers select production.
 # Targeted Hindi scene repair is being verified in a supervised one-Short production run.
+# User-requested supervised one-Short Telegram sample run.
 # Regression assertion corrected to compare complete scene numbers, not numeric prefixes.\n# Validate current private source: dynamic Groq discovery + Telegram approval enforcement.
 on:
   schedule:
