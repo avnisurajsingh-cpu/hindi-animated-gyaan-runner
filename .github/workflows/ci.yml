@@ -205,3 +205,5 @@ jobs:
 # Trigger CI for private-source Hindi narration minimum-length regression fix.
 
 # Regression check: reject out-of-range Hindi narration before applying targeted scene repairs.
+
+# Retest private-source offline finance Short editorial fallback after FreeLLM schema outages.
