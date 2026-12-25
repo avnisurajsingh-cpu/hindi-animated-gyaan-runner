@@ -340,3 +340,5 @@ jobs:
             echo "::warning::Topic history persistence push failed; production media/approval result is preserved."
             exit 0
           fi
+
+# Manual supervised run: one Short only; Telegram approval remains mandatory and YouTube upload is disabled.
