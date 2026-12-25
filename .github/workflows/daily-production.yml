@@ -345,3 +345,4 @@ jobs:
           fi
 
 # Manual supervised run: one Short only; Telegram approval remains mandatory and YouTube upload is disabled.
+# [run-one-short] retry after strict Hindi editor validator CI passed.
