@@ -201,3 +201,5 @@ jobs:
           PY
 
 # Regression: pin runtime FreeLLM model IDs to the exact model/key pair proven by fresh live audit.
+
+# Trigger CI for private-source Hindi narration minimum-length regression fix.
