@@ -103,6 +103,14 @@
       "selected_at_utc": "2026-12-25T15:12:52.069883+00:00",
       "research_source": "rss_titles_dates_only",
       "duplicate_check": "passed"
+    },
+    {
+      "topic": "Kya aapke bank waale aapko dhoka de rahe hain? (Are your bank charges cheating you?)",
+      "mode": "short",
+      "job_id": "060dc11c2538",
+      "selected_at_utc": "2026-12-25T15:54:26.286389+00:00",
+      "research_source": "rss_titles_dates_only",
+      "duplicate_check": "passed"
     }
   ]
 }
