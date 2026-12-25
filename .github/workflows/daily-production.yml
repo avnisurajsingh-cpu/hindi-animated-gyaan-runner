@@ -1,4 +1,4 @@
-name: Daily Hindi Finance Gyaan Video Production
+name: Daily Hindi Gyaan, Psychology, Business & Educational Animation Production
 
 # Public runner execution is the production compute host; private repo remains source-of-truth.
 # One-Short production verification uses the strict Hindi editor validator from private source.
@@ -32,7 +32,7 @@ permissions:
 # Production target: exactly two Shorts per daily batch. Long videos remain paused.\n# Re-render after bounded Short fallback, 14-scene QA, SVG contrast, Hindi editor and free-neuron budget fixes.\n# Latest patch: three-pass editor rotates fast providers and fixes final Short word count plus complete closing sentence.
 # Migration retest: Groq uses live /models discovery; regression test now validates dynamic catalog results.
 concurrency:
-  group: hindi-finance-telegram-production
+  group: hindi-gyaan-telegram-production
   # Telegram getUpdates is shared; queue runs instead of cancelling active production or approval.
   cancel-in-progress: false
 
