@@ -211,3 +211,5 @@ jobs:
 # Retest offline Hindi fallback complete-sentence repair from private source commit d8bbdbc5e8728aeaad8477cf3517c191fa6a63e9.
 
 # Re-run full CI against four-niche source migration and refreshed regression tests.
+
+# Retest plural Hindi psychology topic tokens after the multi-niche guard repair.
