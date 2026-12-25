@@ -199,3 +199,5 @@ jobs:
           assert output.exists() and output.stat().st_size > 1000
           print("MoviePy resize + H.264 render + FFmpeg decode: OK")
           PY
+
+# Regression: pin runtime FreeLLM model IDs to the exact model/key pair proven by fresh live audit.
