@@ -127,6 +127,14 @@
       "selected_at_utc": "2026-12-25T16:46:00.099116+00:00",
       "research_source": "rss_titles_dates_only",
       "duplicate_check": "passed"
+    },
+    {
+      "topic": "Cognitive Biases in Decision Making (Nij Ke Fayde/Nuksan)",
+      "mode": "short",
+      "job_id": "17b6b5efed54",
+      "selected_at_utc": "2026-12-25T17:42:45.460723+00:00",
+      "research_source": "rss_titles_dates_only",
+      "duplicate_check": "passed"
     }
   ]
 }
