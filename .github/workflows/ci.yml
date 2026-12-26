@@ -213,3 +213,5 @@ jobs:
 # Re-run full CI against four-niche source migration and refreshed regression tests.
 
 # Retest plural Hindi psychology topic tokens after the multi-niche guard repair.
+
+# Regression: systemic multi-scene Hindi failures must not fan out 14x3 editor calls (private source 1a1409c9).
