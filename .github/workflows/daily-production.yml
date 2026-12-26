@@ -336,3 +336,5 @@ jobs:
 # Revalidate latest Hindi Short quality gate and per-scene repair commits through 62096f25.
 
 # Visual pilot regression: bounded per-scene repair after systemic Hindi draft failure (private source 1a1409c9).
+
+# Visual pilot retest after separating provider schema gate from Hindi editorial QA repair (private commits dc7dd5f6, 3f8fb9a3).
