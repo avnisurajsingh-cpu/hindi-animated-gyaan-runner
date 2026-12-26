@@ -334,3 +334,5 @@ jobs:
 # [run-one-short] supervised one-Short render; public YouTube upload occurs only after Telegram APPROVE.
 # Validation trigger after private source topic-gate fix 270a1064; verify the exact checked-out source SHA in run logs.
 # Revalidate latest Hindi Short quality gate and per-scene repair commits through 62096f25.
+
+# Visual pilot regression: bounded per-scene repair after systemic Hindi draft failure (private source 1a1409c9).
