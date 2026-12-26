@@ -333,3 +333,4 @@ jobs:
 # Manual supervised run: one Short only; Telegram approval remains mandatory and YouTube upload is disabled.
 # [run-one-short] supervised one-Short render; public YouTube upload occurs only after Telegram APPROVE.
 # Validation trigger after private source topic-gate fix 270a1064; verify the exact checked-out source SHA in run logs.
+# Revalidate latest Hindi Short quality gate and per-scene repair commits through 62096f25.
