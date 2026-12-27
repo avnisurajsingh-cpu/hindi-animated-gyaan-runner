@@ -143,6 +143,14 @@
       "selected_at_utc": "2026-12-26T10:31:53.402168+00:00",
       "research_source": "rss_titles_dates_only",
       "duplicate_check": "passed"
+    },
+    {
+      "topic": "अधूरे काम दिमाग से क्यों नहीं निकलते? Zeigarnik Effect",
+      "mode": "short",
+      "job_id": "46554ed14f2f",
+      "selected_at_utc": "2026-12-27T10:40:42.888927+00:00",
+      "research_source": "rss_titles_dates_only",
+      "duplicate_check": "passed"
     }
   ]
 }
