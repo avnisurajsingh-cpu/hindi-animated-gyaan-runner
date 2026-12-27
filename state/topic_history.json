@@ -159,6 +159,14 @@
       "selected_at_utc": "2026-12-27T11:06:54.565728+00:00",
       "research_source": "rss_titles_dates_only",
       "duplicate_check": "passed"
+    },
+    {
+      "topic": "The Psychology of Impulse Buying",
+      "mode": "short",
+      "job_id": "d2fd050ed31f",
+      "selected_at_utc": "2026-12-27T11:17:51.392694+00:00",
+      "research_source": "rss_titles_dates_only",
+      "duplicate_check": "passed"
     }
   ]
 }
