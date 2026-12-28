@@ -211,6 +211,7 @@ jobs:
 # Trigger CI for private-source Hindi narration minimum-length regression fix.
 
 # Regression check: reject out-of-range Hindi narration before applying targeted scene repairs.
+# 2026-12-28: rerun full CI after CogVideoX input-validation regression fix in private source.
 
 # Retest private-source offline finance Short editorial fallback after FreeLLM schema outages.
 
