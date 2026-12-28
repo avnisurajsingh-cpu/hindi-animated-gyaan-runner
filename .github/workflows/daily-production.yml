@@ -338,3 +338,5 @@ jobs:
 # Visual pilot regression: bounded per-scene repair after systemic Hindi draft failure (private source 1a1409c9).
 
 # Visual pilot retest after separating provider schema gate from Hindi editorial QA repair (private commits dc7dd5f6, 3f8fb9a3).
+
+# Supervised one-Short Telegram preview request; upload remains disabled.
