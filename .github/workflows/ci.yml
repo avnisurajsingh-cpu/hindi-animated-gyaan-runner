@@ -143,6 +143,11 @@ jobs:
       - name: Verify optional CogVideoX I2V backend contract (GPU not required)
         run: python -m unittest discover -s tests -p "test_cogvideox_i2v.py" -v
 
+      - name: Verify CogVideoX production wiring and safe renderer fallback
+        run: |
+          python -m unittest discover -s tests -p "test_render_integration.py" -v
+          python -m unittest discover -s tests -p "test_stickman_engine.py" -v
+
       - name: Run unit, 11-agent integration and 2D animation tests
         run: python -m unittest discover -s tests -v
 
@@ -224,3 +229,5 @@ jobs:
 # Regression: systemic multi-scene Hindi failures must not fan out 14x3 editor calls (private source 1a1409c9).
 
 # Regression: provider schema validation must allow editorial drafts into the strict post-generation QA/repair stage (private commits dc7dd5f6, 3f8fb9a3).
+
+# 2026-12-28: validate optional CogVideoX production wiring, narration sync and safe scene fallback.
