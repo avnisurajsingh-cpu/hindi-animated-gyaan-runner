@@ -231,3 +231,5 @@ jobs:
 # Regression: provider schema validation must allow editorial drafts into the strict post-generation QA/repair stage (private commits dc7dd5f6, 3f8fb9a3).
 
 # 2026-12-28: validate optional CogVideoX production wiring, narration sync and safe scene fallback.
+
+# Regression verification: extended five-tier Hindi narration repair retries and accurate retry telemetry.
