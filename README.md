@@ -13,13 +13,12 @@ This public repository is the execution copy for the HINDI ANIMATED GYAAN V2 pro
 3. YouTube public uploads remain disabled unless explicitly authorized.
 4. Telegram approval is mandatory before any upload.
 5. No paid services or subscriptions; use free/open-source components only.
-6. The active niche is Hindi Finance, Personal Finance & Financial Literacy for Indian viewers.
-7. Do not reintroduce 3D, gorilla/monkey characters, puppet rigs, character-rig animation, or audio-driven lip-sync.
+6. The active niche is Hindi Gyaan, psychology, business, and educational animation; do not restrict research to finance.
+7. Use scene-led 2D illustrated environments and object motion. Do not reintroduce Bunty/Gorilla/monkey characters, moving character puppets, rigs, or lip-sync.
 
 ## Output target
-- 2 Shorts per day: 1080x1920, 30 FPS.
-- 2 long videos per day: 1920x1080, 30 FPS.
-- Hindi finance and financial-literacy storytelling with scene-specific 2D illustrated visuals, Hindi narration, audio, thumbnails, metadata, and QA.
+- 2 Shorts per day only: 1080x1920, 30 FPS. Long-video production is paused.
+- Hindi Gyaan, psychology, business, and educational storytelling with scene-specific 2D illustrated visuals, Hindi narration, audio, thumbnails, metadata, and QA.
 
 ## Security
 All credentials must be supplied through repository Actions secrets. Never commit secret values or a populated local .env file.
@@ -28,3 +27,6 @@ Visual QA now includes a regression test for six distinct consecutive finance-sc
 
 
 Production QA evidence is retained only after explicit Telegram approval.
+
+## Optional GPU video enhancement
+CogVideoX image-to-video is integrated as an opt-in per-scene enhancement. It remains disabled by default and requires a compatible CUDA GPU, sufficient VRAM, model dependencies, and model-license review. If unavailable or a scene generation fails, the renderer falls back to the narration-synchronized illustrated-motion path. CI verifies the integration contract and fallback, not real GPU inference.
