@@ -140,6 +140,9 @@ jobs:
       - name: Verify Hindi script grammar, scene settings and palette diversity
         run: python -m unittest discover -s tests -p "test_script_generation.py" -v
 
+      - name: Verify optional CogVideoX I2V backend contract (GPU not required)
+        run: python -m unittest discover -s tests -p "test_cogvideox_i2v.py" -v
+
       - name: Run unit, 11-agent integration and 2D animation tests
         run: python -m unittest discover -s tests -v
 
