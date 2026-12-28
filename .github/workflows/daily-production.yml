@@ -340,3 +340,5 @@ jobs:
 # Visual pilot retest after separating provider schema gate from Hindi editorial QA repair (private commits dc7dd5f6, 3f8fb9a3).
 
 # Supervised one-Short Telegram preview request; upload remains disabled.
+
+# Supervised production retest after regression and full CI suite passed; exactly one Short; Telegram approval required; YouTube upload OFF.
