@@ -234,3 +234,4 @@ jobs:
 
 # Regression verification: extended five-tier Hindi narration repair retries and accurate retry telemetry.
 # 2026-12-30: full regression retest after private-source Telegram read-request retry and duplicate-safe upload handling.
+# 2026-12-30: full regression retest after strict Hindi script acceptance and 9-second sample fixture fixes.
