@@ -233,3 +233,4 @@ jobs:
 # 2026-12-28: validate optional CogVideoX production wiring, narration sync and safe scene fallback.
 
 # Regression verification: extended five-tier Hindi narration repair retries and accurate retry telemetry.
+# 2026-12-30: full regression retest after private-source Telegram read-request retry and duplicate-safe upload handling.
