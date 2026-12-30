@@ -179,7 +179,7 @@ jobs:
           IMAGE_GEN_API_KEY: ${{ secrets.IMAGE_GEN_API_KEY }}
         run: python -c "import bot; assert bot.has_image_generation_config(), 'AI artwork credentials are missing'; print('AI_ARTWORK_CONFIG=PASS; live per-scene generation is verified by the production pilot')"
 
-      - name: Render real AI-artwork scene-motion pilot (no characters, Telegram or upload)
+      - name: Render 8-10 second AI-artwork scene-motion sample (no Telegram or upload)
         if: env.VIDEO_MODE == 'visual_pilot'
         timeout-minutes: 45
         working-directory: private-source
@@ -342,3 +342,4 @@ jobs:
 # Supervised one-Short Telegram preview request; upload remains disabled.
 
 # Supervised production retest after regression and full CI suite passed; exactly one Short; Telegram approval required; YouTube upload OFF.
+# 2026-12-30: artifact-only visual acceptance now renders a 9-second three-scene sample from private source.
