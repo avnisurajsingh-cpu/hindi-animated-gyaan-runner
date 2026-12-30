@@ -344,3 +344,4 @@ jobs:
 # Supervised production retest after regression and full CI suite passed; exactly one Short; Telegram approval required; YouTube upload OFF.
 # 2026-12-30: artifact-only visual acceptance now renders a 9-second three-scene sample from private source.
 # 2026-12-30: rerun isolated visual_pilot using fixed three-scene Hindi sample fixture and strict script QA gate.
+# 2026-12-30: rerun visual_pilot with Cloudflare raster-first scene artwork and natural 10-second timing.
