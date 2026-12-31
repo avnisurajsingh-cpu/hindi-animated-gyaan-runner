@@ -97,9 +97,10 @@ jobs:
       - name: Verify non-character scene motion contract
         run: python -m unittest discover -s tests -p "test_scene_motion_contract.py" -v
 
-      - name: Verify no legacy character renderer remains
+      - name: Verify illustrated scene rendering contracts
         run: |
-          python -c 'import stickman_engine, illustrated_scene; assert not hasattr(stickman_engine, "_draw_person"); assert not hasattr(illustrated_scene, "_cartoon_person"); print("No character renderer in production modules PASS")'
+          python -m unittest discover -s tests -p "test_illustrated_scene.py" -v
+          python -m unittest discover -s tests -p "test_illustrated_scene_variation.py" -v
 
       - name: Verify AI artwork validation and contrast recovery
         run: python -m unittest discover -s tests -p "test_artwork_validation.py" -v
@@ -238,3 +239,5 @@ jobs:
 # 2026-12-30: retest raster-first artwork selection, literal scene prompts and safe 10-second sample retiming.
 
 # 2026-12-31: regression-check reference-compatible original 2D cartoon character artwork prompts.
+
+# 2026-12-31: run latest private source after separating provider structure checks from editorial QA and correcting niche rules.
