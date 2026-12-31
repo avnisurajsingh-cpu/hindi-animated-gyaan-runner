@@ -94,7 +94,7 @@ jobs:
           assert PIL.__version__ == "9.5.0"
           PY
 
-      - name: Verify non-character scene motion contract
+      - name: Verify scene motion contract without puppet-rig restriction
         run: python -m unittest discover -s tests -p "test_scene_motion_contract.py" -v
 
       - name: Verify illustrated scene rendering contracts
@@ -241,3 +241,5 @@ jobs:
 # 2026-12-31: regression-check reference-compatible original 2D cartoon character artwork prompts.
 
 # 2026-12-31: run latest private source after separating provider structure checks from editorial QA and correcting niche rules.
+
+# 2026-12-31: retest latest private source provider retry, draft schema gate and character-compatible scene contract.
