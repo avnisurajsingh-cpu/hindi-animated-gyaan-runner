@@ -236,3 +236,5 @@ jobs:
 # 2026-12-30: full regression retest after private-source Telegram read-request retry and duplicate-safe upload handling.
 # 2026-12-30: full regression retest after strict Hindi script acceptance and 9-second sample fixture fixes.
 # 2026-12-30: retest raster-first artwork selection, literal scene prompts and safe 10-second sample retiming.
+
+# 2026-12-31: regression-check reference-compatible original 2D cartoon character artwork prompts.
