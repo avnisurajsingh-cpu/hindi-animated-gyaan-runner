@@ -177,7 +177,7 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           IMAGE_GEN_URL: ${{ secrets.IMAGE_GEN_URL }}
           IMAGE_GEN_API_KEY: ${{ secrets.IMAGE_GEN_API_KEY }}
-        run: python -c "import bot; assert bot.has_image_generation_config(), 'AI artwork credentials are missing'; print('AI_ARTWORK_CONFIG=PASS; live per-scene generation is verified by the production pilot')"
+        run: python -c "import bot; assert bot.has_image_generation_config(), 'AI artwork credentials are missing'; print('AI_ARTWORK_CONFIG=PASS; credentials configured only; live raster generation must be verified from scene source logs')"
 
       - name: Render 8-10 second AI-artwork scene-motion sample (no Telegram or upload)
         if: env.VIDEO_MODE == 'visual_pilot'
