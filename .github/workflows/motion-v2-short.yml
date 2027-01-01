@@ -1,10 +1,13 @@
 name: Motion V2 Hindi Gyaan Short
 
 on:
+  schedule:
+    - cron: "0 3 * * *"   # 08:30 Asia/Kolkata
+    - cron: "0 13 * * *"  # 18:30 Asia/Kolkata
   workflow_dispatch:
     inputs:
       mode:
-        description: "sample (verified demo script), live_short (fresh LLM topic/script), or daily_short"
+        description: "sample (verified demo script) or live_short (fresh LLM topic/script)"
         required: true
         type: choice
         options:
@@ -74,7 +77,7 @@ jobs:
       - name: Render Motion V2 1080x1920 @ 30fps Hindi Short
         working-directory: private-source
         env:
-          MODE: ${{ inputs.mode }}
+          MODE: ${{ github.event_name == 'schedule' && 'live_short' || inputs.mode }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           FREELLM_PROVIDERS_JSON: ${{ secrets.FREELLM_PROVIDERS_JSON }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -89,8 +92,8 @@ jobs:
           DELIVERY_MODE: "telegram_preview_only"
           ALLOW_ESPEAK_FALLBACK: "false"
           MOTION_CAPTURE_FPS: "15"
-          MOTION_USE_AI_ART: ${{ inputs.use_ai_art }}
-          MOTION_SAMPLE_USE_AI_ART: ${{ inputs.use_ai_art }}
+          MOTION_USE_AI_ART: ${{ github.event_name == 'schedule' && 'true' || inputs.use_ai_art }}
+          MOTION_SAMPLE_USE_AI_ART: ${{ github.event_name == 'schedule' && 'true' || inputs.use_ai_art }}
           MOTION_SAMPLE_USE_LIVE_LLM: "false"
         run: |
           if [ "$MODE" = "sample" ]; then
@@ -116,8 +119,6 @@ jobs:
           v = [s for s in probe["streams"] if s["codec_type"] == "video"][0]
           a = [s for s in probe["streams"] if s["codec_type"] == "audio"][0]
           print("QA MP4:", mp4, "size:", probe["format"]["size"], "dur:", probe["format"]["duration"])
-          print("VIDEO:", v)
-          print("AUDIO:", a)
           assert v["width"] == 1080 and v["height"] == 1920, v
           assert v["codec_name"] == "h264" and v["pix_fmt"] == "yuv420p", v
           assert v["r_frame_rate"] == "30/1", v
@@ -126,7 +127,7 @@ jobs:
           PY
 
       - name: Send sample MP4 and thumbnail to Telegram (sample mode)
-        if: inputs.mode == 'sample' && inputs.send_telegram == true
+        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'sample' && inputs.send_telegram == true
         working-directory: private-source
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -135,11 +136,10 @@ jobs:
           test -n "$TELEGRAM_BOT_TOKEN" && test -n "$TELEGRAM_CHAT_ID"
           curl --fail-with-body --silent --show-error -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendVideo" \
             -F "chat_id=${TELEGRAM_CHAT_ID}" -F "supports_streaming=true" \
-            -F "caption=HINDI ANIMATED GYAAN V2 - Motion V2 Upgrade Sample (1080x1920 @ 30fps, WordBoundary captions, -14 LUFS). YouTube upload OFF." \
+            -F "caption=HINDI ANIMATED GYAAN V2 - Motion V2 Sample (1080x1920 @ 30fps, WordBoundary captions, -14 LUFS). YouTube upload OFF." \
             -F "video=@output/motion_v2_sample_short.mp4;type=video/mp4" > /dev/null
           curl --fail-with-body --silent --show-error -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendPhoto" \
-            -F "chat_id=${TELEGRAM_CHAT_ID}" \
-            -F "caption=Motion V2 Thumbnail" \
+            -F "chat_id=${TELEGRAM_CHAT_ID}" -F "caption=Motion V2 Thumbnail" \
             -F "photo=@output/motion_v2_sample_thumbnail.jpg" > /dev/null
           echo "TELEGRAM_MOTION_V2_SENT=PASS"
 
