@@ -1,0 +1,155 @@
+name: Motion V2 Hindi Gyaan Short
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "sample (verified demo script), live_short (fresh LLM topic/script), or daily_short"
+        required: true
+        type: choice
+        options:
+          - sample
+          - live_short
+        default: live_short
+      use_ai_art:
+        description: "Attempt Cloudflare FLUX artwork (falls back cleanly to Motion SVG)"
+        required: false
+        type: boolean
+        default: true
+      send_telegram:
+        description: "Deliver MP4 + thumbnail to Telegram (preview only, no upload)"
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: motion-v2-short-render
+  cancel-in-progress: false
+
+jobs:
+  render-motion-v2:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout private production source
+        uses: actions/checkout@v4
+        with:
+          repository: avnisurajsingh-cpu/yt-finance-automation
+          ref: main
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: private-source/requirements.txt
+
+      - name: Install system media tools and Hindi Devanagari fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-noto-core
+          fc-cache -f
+
+      - name: Install Python dependencies and Playwright Chromium
+        working-directory: private-source
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt playwright
+          python -m playwright install chromium --with-deps
+
+      - name: Compile and run Motion V2 and safety unit tests
+        working-directory: private-source
+        run: |
+          python -m py_compile motion_shorts_assets.py motion_shorts_engine.py scripts/render_motion_v2_sample.py scripts/run_production_v2.py
+          python -m unittest tests/test_motion_shorts_engine.py -v
+          python -m unittest tests/test_safety_gates.py -v
+          python -m unittest tests/test_script_generation.py -v
+
+      - name: Render Motion V2 1080x1920 @ 30fps Hindi Short
+        working-directory: private-source
+        env:
+          MODE: ${{ inputs.mode }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          FREELLM_PROVIDERS_JSON: ${{ secrets.FREELLM_PROVIDERS_JSON }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_IMAGE_MODEL: "@cf/black-forest-labs/flux-1-schnell"
+          IMAGE_GEN_URL: ${{ secrets.IMAGE_GEN_URL }}
+          IMAGE_GEN_API_KEY: ${{ secrets.IMAGE_GEN_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          ENABLE_YOUTUBE_UPLOAD: "false"
+          YOUTUBE_UPLOAD_EXPLICITLY_AUTHORIZED: "false"
+          DELIVERY_MODE: "telegram_preview_only"
+          ALLOW_ESPEAK_FALLBACK: "false"
+          MOTION_CAPTURE_FPS: "15"
+          MOTION_USE_AI_ART: ${{ inputs.use_ai_art }}
+          MOTION_SAMPLE_USE_AI_ART: ${{ inputs.use_ai_art }}
+          MOTION_SAMPLE_USE_LIVE_LLM: "false"
+        run: |
+          if [ "$MODE" = "sample" ]; then
+            python -u scripts/render_motion_v2_sample.py
+          else
+            python -u scripts/run_production_v2.py
+          fi
+
+      - name: Strict ffprobe QA gate (1080x1920, 30fps, h264, yuv420p, aac 48kHz)
+        working-directory: private-source
+        run: |
+          python - <<'PY'
+          import json, subprocess
+          from pathlib import Path
+          mp4s = sorted(Path("output").glob("*.mp4"))
+          assert mp4s, "No rendered MP4 found!"
+          mp4 = mp4s[-1]
+          probe = json.loads(subprocess.check_output([
+              "ffprobe", "-v", "error", "-show_entries",
+              "format=duration,size:stream=codec_name,codec_type,width,height,r_frame_rate,pix_fmt,sample_rate",
+              "-of", "json", str(mp4),
+          ], text=True))
+          v = [s for s in probe["streams"] if s["codec_type"] == "video"][0]
+          a = [s for s in probe["streams"] if s["codec_type"] == "audio"][0]
+          print("QA MP4:", mp4, "size:", probe["format"]["size"], "dur:", probe["format"]["duration"])
+          print("VIDEO:", v)
+          print("AUDIO:", a)
+          assert v["width"] == 1080 and v["height"] == 1920, v
+          assert v["codec_name"] == "h264" and v["pix_fmt"] == "yuv420p", v
+          assert v["r_frame_rate"] == "30/1", v
+          assert a["codec_name"] == "aac" and str(a["sample_rate"]) == "48000", a
+          print("MOTION_V2_QA=PASS")
+          PY
+
+      - name: Send sample MP4 and thumbnail to Telegram (sample mode)
+        if: inputs.mode == 'sample' && inputs.send_telegram == true
+        working-directory: private-source
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          test -n "$TELEGRAM_BOT_TOKEN" && test -n "$TELEGRAM_CHAT_ID"
+          curl --fail-with-body --silent --show-error -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendVideo" \
+            -F "chat_id=${TELEGRAM_CHAT_ID}" -F "supports_streaming=true" \
+            -F "caption=HINDI ANIMATED GYAAN V2 - Motion V2 Upgrade Sample (1080x1920 @ 30fps, WordBoundary captions, -14 LUFS). YouTube upload OFF." \
+            -F "video=@output/motion_v2_sample_short.mp4;type=video/mp4" > /dev/null
+          curl --fail-with-body --silent --show-error -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendPhoto" \
+            -F "chat_id=${TELEGRAM_CHAT_ID}" \
+            -F "caption=Motion V2 Thumbnail" \
+            -F "photo=@output/motion_v2_sample_thumbnail.jpg" > /dev/null
+          echo "TELEGRAM_MOTION_V2_SENT=PASS"
+
+      - name: Upload Motion V2 video, thumbnail and QA report artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: motion-v2-short-output
+          retention-days: 7
+          path: |
+            private-source/output/*.mp4
+            private-source/output/*.jpg
+            private-source/output/*.json
