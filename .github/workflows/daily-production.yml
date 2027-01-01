@@ -207,7 +207,15 @@ jobs:
           test -n "$TELEGRAM_CHAT_ID" || { echo "::error::TELEGRAM_CHAT_ID is missing."; exit 1; }
           echo "Checking rendered pilot files in private-source/output:"
           ls -lah private-source/output/ || true
-          sample=$(find private-source/output -maxdepth 1 -type f -name 'reference-pilot-*.mp4' -printf '%T@ %p\\n' | sort -nr | head -n1 | cut -d' ' -f2-)
+          sample=$(python - <<'PY'
+          from pathlib import Path
+          output = Path("private-source/output")
+          candidates = [p for p in output.glob("reference-pilot-*.mp4") if p.is_file() and p.stat().st_size > 0]
+          if not candidates:
+              raise SystemExit("No non-empty reference-pilot MP4 found in private-source/output")
+          print(max(candidates, key=lambda p: p.stat().st_mtime))
+          PY
+          )
           test -n "$sample" && test -s "$sample" || { echo "::error::No reference-pilot MP4 found in private-source/output."; exit 1; }
           size_bytes=$(stat -c '%s' "$sample")
           if (( size_bytes > 49000000 )); then echo "::error::Sample exceeds Telegram's 49 MB safety limit."; exit 1; fi
