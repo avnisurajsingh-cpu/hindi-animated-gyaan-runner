@@ -26,6 +26,9 @@ All credentials must be supplied through repository Actions secrets. Never commi
 Visual QA now includes a regression test for six distinct consecutive finance-scene compositions and phrase-sized Hindi captions. Each runner push validates the latest `main` snapshot from the private source repository. The private source now validates the requested script schema at the provider level so malformed JSON payloads fail over to the next live FreeLLM provider.
 
 
+## Verified CPU 2D motion path
+The private source renderer now includes a deterministic per-scene 2D subject-motion layer for CPU-only runners. Production acceptance is conditional on frame-to-frame motion verification; camera-only pan/zoom is not accepted. The optional CogVideoX GPU backend remains an enhancement, not a production prerequisite.
+
 Production QA evidence is retained only after explicit Telegram approval.
 
 ## Optional GPU video enhancement
