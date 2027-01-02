@@ -1,6 +1,9 @@
 name: Motion V2 Hindi Gyaan Short
 
 on:
+  push:
+    paths:
+      - ".github/dispatch/motion-v2-production-trigger.txt"
   schedule:
     - cron: "0 3 * * *"   # 08:30 Asia/Kolkata
     - cron: "0 13 * * *"  # 18:30 Asia/Kolkata
