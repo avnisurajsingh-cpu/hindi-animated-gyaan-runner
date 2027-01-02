@@ -38,7 +38,7 @@ concurrency:
 jobs:
   render-motion-v2:
     runs-on: ubuntu-latest
-    timeout-minutes: 360
+    timeout-minutes: 45
     steps:
       - name: Checkout private production source
         uses: actions/checkout@v4
@@ -113,10 +113,10 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           TELEGRAM_APPROVER_ID: ${{ secrets.TELEGRAM_APPROVER_ID }}
           YOUTUBE_TOKEN_JSON: ${{ secrets.YOUTUBE_TOKEN_JSON }}
-          ENABLE_YOUTUBE_UPLOAD: "true"
-          YOUTUBE_UPLOAD_EXPLICITLY_AUTHORIZED: "true"
-          YOUTUBE_PRIVACY: "public"
-          DELIVERY_MODE: "telegram_approval_required"
+          ENABLE_YOUTUBE_UPLOAD: "false"
+          YOUTUBE_UPLOAD_EXPLICITLY_AUTHORIZED: "false"
+          YOUTUBE_PRIVACY: "unlisted"
+          DELIVERY_MODE: "telegram_preview_only"
           APPROVAL_TIMEOUT_SECONDS: "18000"
           ALLOW_ESPEAK_FALLBACK: "false"
           MOTION_CAPTURE_FPS: "15"
