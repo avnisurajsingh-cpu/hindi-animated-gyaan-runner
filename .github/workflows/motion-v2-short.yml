@@ -1,10 +1,6 @@
 name: Motion V2 Hindi Gyaan Short
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - ".github/workflows/motion-v2-short.yml"
   schedule:
     - cron: "0 3 * * *"   # 08:30 Asia/Kolkata
     - cron: "0 13 * * *"  # 18:30 Asia/Kolkata
@@ -97,7 +93,7 @@ jobs:
           import os
           approver = bot.ensure_telegram_approver()
           with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env_file:
-              env_file.write("TELEGRAM_APPROVER_ID=" + str(approver) + "\\n")
+              env_file.write("TELEGRAM_APPROVER_ID=" + str(approver) + chr(10))
           service = bot.get_youtube_service()
           assert service is not None
           print("PUBLISHING_PREFLIGHT=PASS")
