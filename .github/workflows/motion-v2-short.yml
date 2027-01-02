@@ -94,7 +94,10 @@ jobs:
           assert bot.TELEGRAM_BOT_TOKEN, "Missing TELEGRAM_BOT_TOKEN secret"
           assert bot.TELEGRAM_CHAT_ID, "Missing TELEGRAM_CHAT_ID secret"
           assert bot.YOUTUBE_TOKEN_JSON, "Missing YOUTUBE_TOKEN_JSON secret"
+          import os
           approver = bot.ensure_telegram_approver()
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env_file:
+              env_file.write("TELEGRAM_APPROVER_ID=" + str(approver) + "\\n")
           service = bot.get_youtube_service()
           assert service is not None
           print("PUBLISHING_PREFLIGHT=PASS")
@@ -124,8 +127,8 @@ jobs:
           APPROVAL_TIMEOUT_SECONDS: "18000"
           ALLOW_ESPEAK_FALLBACK: "false"
           MOTION_CAPTURE_FPS: "15"
-          MOTION_USE_AI_ART: ${{ github.event_name == 'schedule' && 'true' || inputs.use_ai_art }}
-          MOTION_SAMPLE_USE_AI_ART: ${{ github.event_name == 'schedule' && 'true' || inputs.use_ai_art }}
+          MOTION_USE_AI_ART: ${{ github.event_name != 'workflow_dispatch' && 'true' || inputs.use_ai_art }}
+          MOTION_SAMPLE_USE_AI_ART: ${{ github.event_name != 'workflow_dispatch' && 'true' || inputs.use_ai_art }}
           MOTION_SAMPLE_USE_LIVE_LLM: "false"
         run: |
           if [ "$MODE" = "sample" ]; then
