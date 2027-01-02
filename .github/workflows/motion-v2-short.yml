@@ -1,6 +1,10 @@
 name: Motion V2 Hindi Gyaan Short
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/motion-v2-short.yml"
   schedule:
     - cron: "0 3 * * *"   # 08:30 Asia/Kolkata
     - cron: "0 13 * * *"  # 18:30 Asia/Kolkata
@@ -35,7 +39,7 @@ concurrency:
 jobs:
   render-motion-v2:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 360
     steps:
       - name: Checkout private production source
         uses: actions/checkout@v4
@@ -74,10 +78,34 @@ jobs:
           python -m unittest tests/test_safety_gates.py -v
           python -m unittest tests/test_script_generation.py -v
 
+
+      - name: Preflight Telegram approver and YouTube publishing credentials
+        working-directory: private-source
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_APPROVER_ID: ${{ secrets.TELEGRAM_APPROVER_ID }}
+          YOUTUBE_TOKEN_JSON: ${{ secrets.YOUTUBE_TOKEN_JSON }}
+          ENABLE_YOUTUBE_UPLOAD: "true"
+          YOUTUBE_UPLOAD_EXPLICITLY_AUTHORIZED: "true"
+        run: |
+          python - <<'PY'
+          import bot
+          assert bot.TELEGRAM_BOT_TOKEN, "Missing TELEGRAM_BOT_TOKEN secret"
+          assert bot.TELEGRAM_CHAT_ID, "Missing TELEGRAM_CHAT_ID secret"
+          assert bot.YOUTUBE_TOKEN_JSON, "Missing YOUTUBE_TOKEN_JSON secret"
+          approver = bot.ensure_telegram_approver()
+          service = bot.get_youtube_service()
+          assert service is not None
+          print("PUBLISHING_PREFLIGHT=PASS")
+          print("TELEGRAM_APPROVER_CONFIGURED=" + str(bool(approver)))
+          print("YOUTUBE_AUTHENTICATION=PASS")
+          PY
+
       - name: Render Motion V2 1080x1920 @ 30fps Hindi Short
         working-directory: private-source
         env:
-          MODE: ${{ github.event_name == 'schedule' && 'live_short' || inputs.mode }}
+          MODE: ${{ github.event_name != 'workflow_dispatch' && 'live_short' || inputs.mode }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           FREELLM_PROVIDERS_JSON: ${{ secrets.FREELLM_PROVIDERS_JSON }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -87,9 +115,13 @@ jobs:
           IMAGE_GEN_API_KEY: ${{ secrets.IMAGE_GEN_API_KEY }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          ENABLE_YOUTUBE_UPLOAD: "false"
-          YOUTUBE_UPLOAD_EXPLICITLY_AUTHORIZED: "false"
-          DELIVERY_MODE: "telegram_preview_only"
+          TELEGRAM_APPROVER_ID: ${{ secrets.TELEGRAM_APPROVER_ID }}
+          YOUTUBE_TOKEN_JSON: ${{ secrets.YOUTUBE_TOKEN_JSON }}
+          ENABLE_YOUTUBE_UPLOAD: "true"
+          YOUTUBE_UPLOAD_EXPLICITLY_AUTHORIZED: "true"
+          YOUTUBE_PRIVACY: "public"
+          DELIVERY_MODE: "telegram_approval_required"
+          APPROVAL_TIMEOUT_SECONDS: "18000"
           ALLOW_ESPEAK_FALLBACK: "false"
           MOTION_CAPTURE_FPS: "15"
           MOTION_USE_AI_ART: ${{ github.event_name == 'schedule' && 'true' || inputs.use_ai_art }}
